@@ -1,0 +1,12 @@
+{
+  "name": "ThaparTalk",
+  "short_name": "ThaparTalk",
+  "description": "An anonymous, student-moderated space for Thapar students.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#141832",
+  "theme_color": "#141832",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "thapartalk",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Anonymous, student-moderated campus social platform for Thapar (TIET).",
+  "scripts": {
+    "setup": "npm install && npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -n api,web -c yellow,blue \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "test": "npm test --prefix server",
+    "seed:demo": "npm run seed:demo --prefix server",
+    "set-role": "npm run set-role --prefix server --"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.6"
+  }
+}

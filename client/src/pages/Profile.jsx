@@ -5,6 +5,7 @@ import { useSession } from '../session.jsx';
 import { Avatar } from '../components/Avatar.jsx';
 import { PostCard } from '../components/PostCard.jsx';
 import { useToast } from '../components/Toast.jsx';
+import { NotificationSettings } from '../components/Push.jsx';
 
 export default function Profile() {
   const { handle } = useParams();
@@ -31,6 +32,7 @@ export default function Profile() {
           <h1>{user.handle}</h1>
           <p className="profile-stats">
             <span><strong>{user.karma}</strong> karma</span>
+            {isMe && me.streak > 0 && <span>🔥 <strong>{me.streak}</strong>-day streak</span>}
             <span>Joined {new Date(user.joinedAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
           </p>
           <p className="badges">
@@ -43,14 +45,38 @@ export default function Profile() {
 
       {isMe && <Settings />}
 
-      <h2 className="section-title">Posts</h2>
-      {isMe && <p className="muted">Your ghost posts never appear here — not even to you on this page.</p>}
-      {posts.length === 0 ? (
-        <p className="muted">No posts yet.</p>
-      ) : (
-        <div className="post-list">{posts.map((p) => <PostCard key={p.id} post={p} />)}</div>
+      {isMe ? <MyTabs posts={posts} /> : (
+        <>
+          <h2 className="section-title">Posts</h2>
+          {posts.length === 0 ? <p className="muted">No posts yet.</p> : (
+            <div className="post-list">{posts.map((p) => <PostCard key={p.id} post={p} />)}</div>
+          )}
+        </>
       )}
     </div>
+  );
+}
+
+function MyTabs({ posts }) {
+  const [tab, setTab] = useState('posts');
+  const [saved, setSaved] = useState(null);
+  useEffect(() => {
+    if (tab === 'saved' && !saved) api('/posts/saved').then((r) => setSaved(r.posts)).catch(() => setSaved([]));
+  }, [tab, saved]);
+  const list = tab === 'posts' ? posts : saved;
+  return (
+    <>
+      <div className="profile-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === 'posts'} className={tab === 'posts' ? 'is-active' : ''} onClick={() => setTab('posts')}>Posts</button>
+        <button type="button" role="tab" aria-selected={tab === 'saved'} className={tab === 'saved' ? 'is-active' : ''} onClick={() => setTab('saved')}>Saved</button>
+      </div>
+      {tab === 'posts' && <p className="muted">Your anonymous posts never appear here.</p>}
+      {!list ? <p role="status">Loading…</p> : list.length === 0 ? (
+        <p className="muted">{tab === 'posts' ? 'No posts yet.' : 'Nothing saved yet. Tap Save on any post to keep it here.'}</p>
+      ) : (
+        <div className="post-list">{list.map((p) => <PostCard key={p.id} post={p} />)}</div>
+      )}
+    </>
   );
 }
 
@@ -104,6 +130,7 @@ function Settings() {
             </select>
           </label>
         </div>
+        <NotificationSettings />
         <div className="row-between">
           <button type="button" className="btn btn-quiet" onClick={logout}>Log out</button>
           <button className="btn btn-primary" disabled={busy}>Save settings</button>

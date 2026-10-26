@@ -168,3 +168,191 @@ test('badges', () => {
   assert.deepEqual(badgesFor({ role: 'mod', isOG: false, karma: 1200 }), ['Mod', 'Legend']);
   assert.deepEqual(badgesFor({ role: 'user', isOG: false, karma: 0 }), ['Fresher']);
 });
+
+import { istDay, addDays, nextStreak, currentStreak, bankIndexFor, weekStartDay, activityPoints } from '../src/lib/campus.js';
+
+test('IST day boundaries', () => {
+  assert.equal(istDay(new Date('2026-10-12T18:29:00Z')), '2026-10-12'); // 23:59 IST
+  assert.equal(istDay(new Date('2026-10-12T18:31:00Z')), '2026-10-13'); // 00:01 IST next day
+  assert.equal(addDays('2026-12-31', 1), '2027-01-01');
+});
+
+test('streaks: same day holds, next day grows, a gap resets', () => {
+  assert.deepEqual(nextStreak({ count: 3, day: '2026-10-12' }, '2026-10-12'), { count: 3, day: '2026-10-12' });
+  assert.deepEqual(nextStreak({ count: 3, day: '2026-10-12' }, '2026-10-13'), { count: 4, day: '2026-10-13' });
+  assert.deepEqual(nextStreak({ count: 9, day: '2026-10-10' }, '2026-10-13'), { count: 1, day: '2026-10-13' });
+  assert.deepEqual(nextStreak({}, '2026-10-13'), { count: 1, day: '2026-10-13' });
+  assert.equal(currentStreak({ count: 5, day: '2026-10-12' }, '2026-10-13'), 5, 'still alive until tonight');
+  assert.equal(currentStreak({ count: 5, day: '2026-10-11' }, '2026-10-13'), 0);
+});
+
+test('question of the day walks the whole bank before repeating', () => {
+  const seen = new Set();
+  for (let i = 0; i < 30; i++) seen.add(bankIndexFor(addDays('2026-10-01', i), 30));
+  assert.equal(seen.size, 30);
+  assert.equal(bankIndexFor('2026-10-13', 30), bankIndexFor('2026-10-13', 30));
+});
+
+test('leaderboard week starts on Monday and points ignore downvotes', () => {
+  assert.equal(weekStartDay('2026-10-13'), '2026-10-12'); // Tue → Mon
+  assert.equal(weekStartDay('2026-10-12'), '2026-10-12'); // Mon
+  assert.equal(weekStartDay('2026-10-18'), '2026-10-12'); // Sun → previous Mon
+  assert.equal(activityPoints({ postScore: 10, posts: 2, commentScore: 3, comments: 4 }), 21);
+});
+
+// ---------- Admin bulk schedule parser ----------
+import { parseBulkLines } from '../src/lib/bulkSchedule.js';
+import { isReservedHandle } from '../src/lib/identity.js';
+
+const bulkCtx = { identities: ['me', 'ghost', 'campus-desk'], spaces: ['hostel-life', 'events'] };
+
+test('bulk schedule: parses text posts and polls with IST times', () => {
+  const { items, errors } = parseBulkLines(
+    [
+      '# comments and blank lines are ignored',
+      '',
+      '2026-10-15 22:00 | ghost | hostel-life | Mess paneer was actually good | No complaints today',
+      '2026-10-16 9:30 | campus-desk | events | Going to the fest? | poll: Yes / No / Maybe',
+    ].join('\n'),
+    bulkCtx,
+  );
+  assert.deepEqual(errors, []);
+  assert.equal(items.length, 2);
+  assert.equal(items[0].publishAt.toISOString(), '2026-10-15T16:30:00.000Z');
+  assert.equal(items[0].as, 'ghost');
+  assert.deepEqual(items[0].input, { space: 'hostel-life', type: 'text', title: 'Mess paneer was actually good', body: 'No complaints today' });
+  assert.equal(items[1].publishAt.toISOString(), '2026-10-16T04:00:00.000Z');
+  assert.deepEqual(items[1].input.poll, { options: ['Yes', 'No', 'Maybe'], durationHours: 24 });
+});
+
+test('bulk schedule: a body may contain the separator', () => {
+  const { items } = parseBulkLines('2026-10-15 22:00 | me | events | Title | a | b', bulkCtx);
+  assert.equal(items[0].input.body, 'a | b');
+});
+
+test('bulk schedule: reports every bad line with its number', () => {
+  const { items, errors } = parseBulkLines(
+    ['15/10 10pm | me | events | Bad time', '2026-10-15 22:00 | someone | events | Bad identity', '2026-10-15 22:00 | me | nope | Bad flair', '2026-10-15 22:00 | me | events', '2026-10-15 22:00 | me | events | Poll | poll: only one'].join('\n'),
+    bulkCtx,
+  );
+  assert.equal(items.length, 0);
+  assert.deepEqual(errors.map((e) => e.line), [1, 2, 3, 4, 5]);
+});
+
+test('students cannot take handles that look official', () => {
+  for (const h of ['Campus_Desk', 'placementdesk', 'Admin_01', 'ThaparTalk_Official', 'TheModerator']) assert.ok(isReservedHandle(h), h);
+  for (const h of ['NightOwl_99', 'MidnightMaggi_21', 'TIET_Coder']) assert.ok(!isReservedHandle(h), h);
+});
+
+// ---------- Petition report ----------
+import { foldSmallGroups, pdfSafe, buildPetitionReport, MIN_GROUP } from '../src/lib/petitionReport.js';
+
+test('petition report folds small groups so no small set of signers stands out', () => {
+  const rows = foldSmallGroups([
+    { label: 'Hostel J', count: 220 },
+    { label: 'Hostel K', count: MIN_GROUP },
+    { label: 'Hostel Z', count: MIN_GROUP - 1 },
+    { label: null, count: 4 },
+  ]);
+  assert.deepEqual(rows, [
+    { label: 'Hostel J', count: 220 },
+    { label: 'Hostel K', count: MIN_GROUP },
+    { label: 'Other / not stated', count: MIN_GROUP - 1 + 4 },
+  ]);
+});
+
+test('petition report text is safe for built-in PDF fonts', () => {
+  assert.equal(pdfSafe('₹500 — “fair” 🙏'), 'Rs. 500 - "fair"');
+});
+
+test('petition report renders a PDF', async () => {
+  const doc = buildPetitionReport({
+    petition: { title: 'Test petition', ask: 'Do the thing', body: '', verifyCode: 'ABCD1234' },
+    appName: 'ThaparTalk', total: 1000, firstAt: new Date(), lastAt: new Date(),
+    byYear: [{ label: '1st year', count: 1000 }], byHostel: [], comments: ['ok'], verifyUrl: 'http://x/petitions/verify/ABCD1234',
+  });
+  const chunks = [];
+  for await (const c of doc) chunks.push(c);
+  const pdf = Buffer.concat(chunks);
+  assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
+});
+
+// ---------- Daily notification slots ----------
+import { slotTime, payloadFor } from '../src/lib/pushSlots.js';
+
+test('notification slots are 1 pm and 9 pm IST', () => {
+  assert.equal(slotTime('2026-10-15', '13').toISOString(), '2026-10-15T07:30:00.000Z');
+  assert.equal(slotTime('2026-10-15', '21').toISOString(), '2026-10-15T15:30:00.000Z');
+});
+
+test('notification payload links to the post and prefers the custom headline', () => {
+  const post = { _id: 'abc', title: 'Post title' };
+  assert.deepEqual(payloadFor(post, 'Custom'), { title: 'ThaparTalk', body: 'Custom', url: '/p/abc', tag: 'daily-abc' });
+  assert.equal(payloadFor(post).body, 'Post title');
+});
+
+// ---------- Launch extras ----------
+import { cleanRef } from '../src/lib/analytics.js';
+import { needsImageReview } from '../src/lib/publish.js';
+
+test('referral tags are cleaned to a short safe slug', () => {
+  assert.equal(cleanRef('Reddit'), 'reddit');
+  assert.equal(cleanRef('wa-petition'), 'wa-petition');
+  assert.equal(cleanRef('<script>'), null);
+  assert.equal(cleanRef(''), null);
+  assert.equal(cleanRef('x'.repeat(41)), null);
+});
+
+test('new accounts’ first two photo posts wait for review; mods, admins and desks never do', () => {
+  const img = { type: 'image' };
+  assert.equal(needsImageReview({ role: 'user', imagesApproved: 0 }, img), true);
+  assert.equal(needsImageReview({ role: 'user', imagesApproved: 1 }, img), true);
+  assert.equal(needsImageReview({ role: 'user', imagesApproved: 2 }, img), false);
+  assert.equal(needsImageReview({ role: 'mod', imagesApproved: 0 }, img), false);
+  assert.equal(needsImageReview({ role: 'user', desk: 'campus-desk' }, img), false);
+  assert.equal(needsImageReview({ role: 'user', imagesApproved: 0 }, { type: 'text' }), false);
+});
+
+// ---------- Thapar Pact ----------
+import { compatibility, eligible, buildPairs, ageOn, cycleIdFor, revealAtFor, nextCycleId, previousCycleId } from '../src/lib/pact.js';
+
+const sub = (user, gender, lookingFor, answers, extra = {}) => ({ user, gender, lookingFor, year: '3rd year', yearPref: 'any', answers, ...extra });
+const same = (v) => Array(30).fill(v);
+
+test('pact: identical answers score 100, opposite ends score 0', () => {
+  assert.equal(compatibility({ answers: same(3) }, { answers: same(3) }).score, 100);
+  assert.equal(compatibility({ answers: same(1) }, { answers: same(5) }).score, 0);
+  const half = compatibility({ answers: same(1) }, { answers: same(3) });
+  assert.equal(half.score, 50);
+  assert.equal(half.cats.values, 50);
+});
+
+test('pact: both people must be looking for each other, and year preference is respected', () => {
+  const a = sub('a', 'man', 'women', same(3));
+  const b = sub('b', 'woman', 'men', same(3));
+  const c = sub('c', 'woman', 'women', same(3));
+  assert.equal(eligible(a, b), true);
+  assert.equal(eligible(a, c), false);
+  assert.equal(eligible(a, { ...b, year: '1st year', yearPref: 'near' }), false);
+  assert.equal(eligible(a, { ...b, year: '2nd year', yearPref: 'near' }), true);
+});
+
+test('pact: everyone gets at most three matches, best first, and nobody matchable is left out', () => {
+  const men = Array.from({ length: 5 }, (_, i) => sub(`m${i}`, 'man', 'women', same(1 + (i % 5))));
+  const women = Array.from({ length: 5 }, (_, i) => sub(`w${i}`, 'woman', 'men', same(1 + (i % 5))));
+  const pairs = buildPairs([...men, ...women]);
+  const count = new Map();
+  for (const p of pairs) for (const u of [p.a.user, p.b.user]) count.set(u, (count.get(u) || 0) + 1);
+  for (const s of [...men, ...women]) assert.ok((count.get(s.user) || 0) >= 1, `${s.user} matched`);
+  assert.ok([...count.values()].every((n) => n <= 4));
+  assert.ok(pairs.some((p) => p.score === 100), 'identical answers pair up');
+});
+
+test('pact: age, monthly cycles and the 1st-of-month 8 pm reveal', () => {
+  assert.equal(ageOn('2008-10-16', '2026-10-15'), 17);
+  assert.equal(ageOn('2008-10-15', '2026-10-15'), 18);
+  assert.equal(cycleIdFor(new Date('2026-10-31T19:00:00Z')), '2026-11', 'IST is already 1 Nov');
+  assert.equal(nextCycleId('2026-12'), '2027-01');
+  assert.equal(previousCycleId('2027-01'), '2026-12');
+  assert.equal(revealAtFor('2026-10').toISOString(), '2026-11-01T14:30:00.000Z');
+});

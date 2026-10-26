@@ -19,8 +19,9 @@ export function hit(name, key, windowMs, max) {
   return true;
 }
 
-export function rateLimit({ name, windowMs, max, key = (req) => req.user?._id?.toString() || req.ip, message }) {
+export function rateLimit({ name, windowMs, max, key = (req) => req.user?._id?.toString() || req.ip, message, skip }) {
   return (req, res, next) => {
+    if (skip?.(req)) return next();
     if (!hit(name, key(req), windowMs, max)) {
       throw new HttpError(429, message || 'Slow down a little and try again soon');
     }

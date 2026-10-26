@@ -33,6 +33,11 @@ const postSchema = new mongoose.Schema(
 
     status: { type: String, enum: ['live', 'held', 'removed', 'deleted'], default: 'live' },
     removedRule: Number,
+    // Why a post is held: 'flags' (reported) or 'new-image' (a new account's photo, waiting for a mod).
+    holdReason: String,
+    pinned: { type: Boolean, default: false },
+    pinnedAt: Date,
+    editedAt: Date,
   },
   { timestamps: true },
 );
@@ -46,5 +51,8 @@ postSchema.index({ space: 1, status: 1, score: -1, _id: -1 });
 postSchema.index({ space: 1, status: 1, _id: -1 });
 postSchema.index({ author: 1, createdAt: -1 });
 postSchema.index({ status: 1, flagCount: -1 });
+postSchema.index({ pinned: 1, status: 1, pinnedAt: -1 });
+// Full-text search over titles (weighted higher) and bodies.
+postSchema.index({ title: 'text', body: 'text' }, { weights: { title: 3, body: 1 }, name: 'post_text' });
 
 export const Post = mongoose.model('Post', postSchema);

@@ -12,7 +12,9 @@ export function checkOrigin(req, res, next) {
   } catch {
     return res.status(403).json({ error: 'Bad origin' });
   }
-  const allowed = host === req.get('host') || origin === config.clientOrigin;
+  // In development the Vite port can drift (5173 → 5174 …) when an old server is still running.
+  const devLocal = !config.isProd && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
+  const allowed = host === req.get('host') || origin === config.clientOrigin || devLocal;
   if (!allowed) return res.status(403).json({ error: 'Bad origin' });
   next();
 }

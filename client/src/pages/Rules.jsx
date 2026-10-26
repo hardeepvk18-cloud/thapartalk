@@ -9,6 +9,11 @@ export default function Rules() {
       <p className="muted lede">
         Short on purpose. If a post doesn’t break one of these, it stays up — no matter who it annoys.
       </p>
+      <div className="notice notice-warn reveal-note">
+        <strong>Anonymous isn’t untouchable.</strong> Ghost posts hide your name from everyone, mods included. For serious
+        violations (threats, harassment, personal info about someone, illegal content) an admin can reveal the author. Every
+        reveal needs a rule and a written reason, and it shows up in the public mod log.
+      </div>
       <ol className="rules">
         {meta.rules.map((r) => (
           <li key={r.n}>
@@ -24,8 +29,8 @@ export default function Rules() {
         <li>Every removal names the rule it broke and appears in the <Link to="/modlog">public mod log</Link>.</li>
         <li>Mods see handles, never emails. For ghost posts they don’t see the handle either.</li>
         <li>
-          Your account is tied to a hashed college email so bans work. That link can be disclosed only if the law
-          requires it — anonymous here means anonymous to other people, not untraceable.
+          Your account is tied to a hashed college email so bans work. Revealing a ghost author is an admin decision for
+          serious violations only, always logged, and never done just because a post is unpopular.
         </li>
       </ul>
     </div>

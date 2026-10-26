@@ -66,7 +66,7 @@ export default function PostPage() {
         <Icon name="back" size={18} /> Back
       </button>
 
-      <PostCard post={post} full />
+      <PostCard post={post} full startEditing={params.get('edit') === '1'} />
 
       <section className="discussion" aria-label="Comments">
         {post.status === 'live' && !threadRoot && <CommentComposer postId={post.id} onPosted={addComment} />}

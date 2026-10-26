@@ -20,14 +20,14 @@ const DURATIONS = [
 ];
 
 export default function CreatePost() {
-  const { meta } = useSession();
+  const { me, meta } = useSession();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const fileInput = useRef(null);
 
   const initialSpace = meta.spaces.some((s) => s.slug === params.get('space')) ? params.get('space') : '';
   const [space, setSpace] = useState(initialSpace);
-  const [type, setType] = useState('text');
+  const [type, setType] = useState(TYPES.some((t) => t.id === params.get('type')) ? params.get('type') : 'text');
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [images, setImages] = useState([]);
@@ -91,13 +91,13 @@ export default function CreatePost() {
   }
 
   return (
-    <form className={`create ${ghost ? 'is-ghost' : ''}`} onSubmit={submit}>
-      <h1>New post</h1>
+    <form className={`create card ${ghost ? 'is-ghost' : ''}`} onSubmit={submit}>
+      <h1>Create a post</h1>
 
       <label className="field">
-        <span>Space</span>
+        <span>Flair</span>
         <select value={space} onChange={(e) => setSpace(e.target.value)} required>
-          <option value="">Choose where this goes</option>
+          <option value="">Choose a flair</option>
           {meta.spaces.map((s) => (
             <option key={s.slug} value={s.slug}>{s.icon} {s.name}</option>
           ))}
@@ -130,6 +130,9 @@ export default function CreatePost() {
       {type === 'image' && (
         <div className="field">
           <span>Images (up to 4, location data is removed automatically)</span>
+          {me.role === 'user' && (
+            <p className="hint">New accounts: your first 2 photo posts are checked by a moderator before everyone can see them. After that, they go live straight away.</p>
+          )}
           <div className="image-picker">
             {images.map((src) => (
               <div key={src} className="thumb">
@@ -201,7 +204,8 @@ export default function CreatePost() {
       />
       {ghost && (
         <p className="hint">
-          Ghost posts don’t earn karma and you get {meta.ghostPostsPerDay} a day. The rules still apply.
+          Ghost posts hide your handle, but they’re still tied to your account — the rules and bans apply the same, and an admin can reveal the author for serious violations (every reveal is logged).
+          {me.role === 'admin' ? 'No daily limit for admins.' : `You get ${meta.ghostPostsPerDay} a day.`} They don’t earn karma.
         </p>
       )}
 

@@ -5,13 +5,18 @@ import { useSession } from '../session.jsx';
 import { timeAgo, spaceOf } from '../util.js';
 import { ModActionDialog } from '../components/ContentMenu.jsx';
 import { useToast } from '../components/Toast.jsx';
+import { SnapModQueue } from '../components/Snaps.jsx';
 
 export default function ModQueue() {
   const { me, meta } = useSession();
   const [items, setItems] = useState(null);
   const [acting, setActing] = useState(null);
 
+  const [petitions, setPetitions] = useState([]);
   const load = useCallback(() => api('/mod/queue').then((r) => setItems(r.items)).catch(() => setItems([])), []);
+  useEffect(() => {
+    api('/petitions/review').then((r) => setPetitions(r.petitions)).catch(() => {});
+  }, []);
   useEffect(() => {
     load();
   }, [load]);
@@ -26,6 +31,18 @@ export default function ModQueue() {
         <Link to="/modlog">mod log</Link>. Criticism of the college or of this platform is never a removal reason (Rule 7).
       </p>
 
+      <SnapModQueue />
+      {petitions.length > 0 && (
+        <section className="card voice-mine">
+          <h2 className="panel-title">Petitions waiting for review ({petitions.length})</h2>
+          <ul>
+            {petitions.map((p) => (
+              <li key={p.id}><Link to={`/petitions/${p.id}`}>{p.title}</Link> <span className="muted">· {timeAgo(p.createdAt)}</span></li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {!items ? (
         <p role="status">Loading…</p>
       ) : items.length === 0 ? (
@@ -35,9 +52,11 @@ export default function ModQueue() {
           {items.map((it) => (
             <li key={it.id} className={`queue-item ${it.status === 'held' ? 'is-held' : ''}`}>
               <header className="queue-meta">
-                <span className={`tag ${it.status === 'held' ? 'tag-warn' : ''}`}>{it.status === 'held' ? 'Held' : 'Live, reported'}</span>
+                <span className={`tag ${it.status === 'held' ? 'tag-warn' : ''}`}>
+                  {it.holdReason === 'new-image' ? 'New account’s photo' : it.status === 'held' ? 'Held' : 'Live, reported'}
+                </span>
                 <span>{it.targetType === 'post' ? `Post in ${spaceOf(meta, it.space).name}` : `Comment on “${it.postTitle}”`}</span>
-                <span className="muted">by {it.author ?? 'a ghost (hidden from mods too)'}</span>
+                <span className="muted">by {it.author ?? 'a ghost (anonymous to mods)'}</span>
                 <span className="muted">{timeAgo(it.createdAt)}</span>
               </header>
               {it.title && <h2 className="queue-title">{it.title}</h2>}
@@ -46,19 +65,24 @@ export default function ModQueue() {
                 <div className="post-images n2">{it.imageUrls.map((src) => <img key={src} src={src} alt="" />)}</div>
               )}
               {it.link && <p className="muted">{it.link}</p>}
-              <p className="queue-flags">
-                <strong>{it.flagCount} {it.flagCount === 1 ? 'report' : 'reports'}:</strong>{' '}
-                {Object.entries(it.flags.reasons).map(([r, n]) => `${r} ×${n}`).join(', ')}
-              </p>
+              {it.holdReason === 'new-image' && it.flagCount === 0 ? (
+                <p className="queue-flags muted">A new account’s photo post. Approve it if the photo is fine; it goes live and their next photos skip the queue after two approvals.</p>
+              ) : (
+                <p className="queue-flags">
+                  <strong>{it.flagCount} {it.flagCount === 1 ? 'report' : 'reports'}:</strong>{' '}
+                  {Object.entries(it.flags.reasons).map(([r, n]) => `${r} ×${n}`).join(', ')}
+                </p>
+              )}
               {it.flags.notes.length > 0 && (
                 <ul className="queue-notes">
                   {it.flags.notes.slice(0, 5).map((n, i) => <li key={i}>“{n}”</li>)}
                 </ul>
               )}
+              {!it.author && me.role === 'admin' && <RevealControl item={it} rules={meta.rules} />}
               <div className="row-end">
                 <Link to={`/p/${it.postId}`} className="btn btn-quiet">Open</Link>
                 <button type="button" className="btn btn-primary" onClick={() => setActing({ ...it, action: 'restore' })}>
-                  {it.status === 'held' ? 'Restore' : 'Dismiss reports'}
+                  {it.holdReason === 'new-image' ? 'Approve photo' : it.status === 'held' ? 'Restore' : 'Dismiss reports'}
                 </button>
                 <button type="button" className="btn btn-danger" onClick={() => setActing({ ...it, action: 'remove' })}>Remove</button>
               </div>
@@ -78,6 +102,7 @@ export default function ModQueue() {
       )}
 
       <BlockedTerms />
+      {me.role === 'admin' && <RevealLog />}
       {me.role === 'admin' && <Team />}
     </div>
   );
@@ -172,6 +197,93 @@ function Team() {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** Admin only: name the author of a ghost post, for a serious violation, with a rule and a reason. Logged. */
+function RevealControl({ item, rules }) {
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [rule, setRule] = useState('');
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [revealed, setRevealed] = useState(null);
+
+  async function reveal(e) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const r = await api('/mod/reveal', {
+        method: 'POST',
+        body: { targetType: item.targetType, targetId: item.id, rule: Number(rule), reason },
+      });
+      setRevealed(r.handle);
+      toast('Revealed and logged');
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (revealed) return <p className="reveal-result">Author: {revealed} (this reveal is logged)</p>;
+  if (!open) {
+    return (
+      <div className="row-end">
+        <button type="button" className="btn btn-quiet" onClick={() => setOpen(true)}>Reveal author…</button>
+      </div>
+    );
+  }
+  return (
+    <form className="reveal-box" onSubmit={reveal}>
+      <p className="muted">
+        Only for serious violations: threats, harassment, someone’s personal info, illegal content. Choose the rule and
+        write why. The reason stays private, and the public mod log shows only that a reveal happened.
+      </p>
+      <label>
+        Rule broken
+        <select value={rule} onChange={(e) => setRule(e.target.value)} required>
+          <option value="">Choose a rule</option>
+          {rules.map((r) => (
+            <option key={r.n} value={r.n}>Rule {r.n}: {r.title}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Why this needs a reveal (min 15 characters)
+        <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} minLength={15} maxLength={300} required />
+      </label>
+      <div className="row-end">
+        <button type="button" className="btn btn-quiet" onClick={() => setOpen(false)}>Cancel</button>
+        <button type="submit" className="btn btn-danger" disabled={busy}>{busy ? 'Revealing…' : 'Reveal and log'}</button>
+      </div>
+    </form>
+  );
+}
+
+/** Admin only: every reveal, with the reason. Private, not on the public mod log. */
+function RevealLog() {
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    api('/mod/reveals').then((r) => setRows(r.reveals)).catch(() => setRows([]));
+  }, []);
+  return (
+    <section className="reveal-log">
+      <h2 className="panel-title">Reveal log (admins only)</h2>
+      {!rows ? (
+        <p role="status">Loading…</p>
+      ) : rows.length === 0 ? (
+        <p className="muted">No reveals yet.</p>
+      ) : (
+        <ul>
+          {rows.map((r) => (
+            <li key={r.id}>
+              <strong>{r.revealedHandle}</strong> revealed by {r.adminHandle} · Rule {r.rule} · “{r.reason}” · {timeAgo(r.createdAt)}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

@@ -10,7 +10,9 @@
     "start": "npm start --prefix server",
     "test": "npm test --prefix server",
     "seed:demo": "npm run seed:demo --prefix server",
-    "set-role": "npm run set-role --prefix server --"
+    "set-role": "npm run set-role --prefix server --",
+    "vapid": "npm run vapid --prefix server",
+    "schedule": "npm run schedule --prefix server --"
   },
   "engines": {
     "node": ">=20"

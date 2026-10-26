@@ -50,7 +50,7 @@ export default function Onboarding() {
         </div>
 
         <fieldset className="split">
-          <legend>Optional — only used to show you local stuff, never on your profile</legend>
+          <legend>Optional and private — used only inside anonymous totals, never shown on your profile</legend>
           <label className="field">
             <span>Hostel</span>
             <select value={hostel} onChange={(e) => setHostel(e.target.value)}>
@@ -67,6 +67,16 @@ export default function Onboarding() {
           </label>
         </fieldset>
 
+        <section className="accountability" aria-labelledby="anon-title">
+          <h2 id="anon-title">How anonymous is this?</h2>
+          <ul>
+            <li><strong>Your name and email are never shown</strong> — not to other students, not to moderators. We don’t even ask for your name.</li>
+            <li><strong>Your account is still tied to your verified college email.</strong> One email, one account, so a ban can’t be dodged with a new profile.</li>
+            <li><strong>Anonymous posts count too.</strong> Moderators can remove them and ban the account behind them without ever learning who it is.</li>
+            <li><strong>Serious matters follow the law.</strong> For threats, harassment or other illegal content, account records can be shared with authorities when legally required.</li>
+          </ul>
+        </section>
+
         <h2>The rules</h2>
         <ol className="rules-compact">
           {meta.rules.map((r) => (
@@ -77,7 +87,8 @@ export default function Onboarding() {
         </ol>
         <label className="check">
           <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-          I’ll follow these rules
+          I understand: anonymous to people, accountable for what I post. I’ll follow these rules and the{' '}
+          <a href="/terms" target="_blank" rel="noopener">terms</a>, and I’ve read the <a href="/privacy" target="_blank" rel="noopener">privacy page</a>.
         </label>
 
         {error && <p className="form-error" role="alert">{error}</p>}

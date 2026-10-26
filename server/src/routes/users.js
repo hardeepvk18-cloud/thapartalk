@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { User } from '../models/User.js';
 import { Post } from '../models/Post.js';
 import { HOSTELS, YEARS } from '../constants.js';
-import { generateHandle, generateAvatarSeed, HANDLE_REGEX } from '../lib/identity.js';
+import { generateHandle, generateAvatarSeed, HANDLE_REGEX, isReservedHandle } from '../lib/identity.js';
 import { HttpError } from '../lib/http.js';
 import { scanText, getBlockedTerms } from '../lib/automod.js';
 import { serializeMe, publicAuthor, canChangeHandle } from '../lib/serialize.js';
@@ -33,6 +33,7 @@ router.patch('/me', requireAuth, async (req, res) => {
 
   if (body.handle && body.handle !== user.handle) {
     if (!canChangeHandle(user)) throw new HttpError(400, 'You can change your handle once every 30 days');
+    if (isReservedHandle(body.handle)) throw new HttpError(400, 'That handle is reserved — pick another');
     if (scanText(body.handle, { terms: await getBlockedTerms() }).length) throw new HttpError(400, 'Pick a different handle');
     const taken = await User.exists({ handleLower: body.handle.toLowerCase(), _id: { $ne: user._id } });
     if (taken) throw new HttpError(409, 'That handle is taken');

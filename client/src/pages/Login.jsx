@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { useSession } from '../session.jsx';
+import { signupRef } from '../ref.js';
+import { LegalLinks } from './Legal.jsx';
 
 // Shown behind the form, blurred: what students get once they're in.
 const TEASERS = [
-  { space: '🌙 Night Canteen', title: 'Is any canteen still making maggi after 1 am?', score: 31 },
+  { space: '🏠 Hostel Life', title: 'In-time finally extended — baaki hostels ka kya scene hai?', score: 31 },
   { space: '💼 Placements', title: 'OA experience: 2 DSA questions, 15 MCQs, 90 minutes', score: 112 },
   { space: '🏠 Hostel Life', title: 'Which hostel has the worst mess food? Settle it', score: 64 },
   { space: '🤫 Confessions', title: 'Zero 8 am classes this sem and somehow 76% attendance', score: 203 },
@@ -18,6 +20,10 @@ export default function Login() {
   const [devCode, setDevCode] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [stats, setStats] = useState(null);
+  useEffect(() => {
+    api('/meta/stats').then(setStats).catch(() => {});
+  }, []);
 
   async function requestCode(e) {
     e?.preventDefault();
@@ -39,7 +45,7 @@ export default function Login() {
     setBusy(true);
     setError(null);
     try {
-      const { user } = await api('/auth/verify-otp', { method: 'POST', body: { email, code } });
+      const { user } = await api('/auth/verify-otp', { method: 'POST', body: { email, code, ref: signupRef() } });
       setMe(user);
     } catch (err) {
       setError(err.message);
@@ -56,11 +62,21 @@ export default function Login() {
           </svg>
           {meta.appName}
         </p>
+        {location.pathname.startsWith('/petitions/') && (
+          <p className="notice">Verify with your college email to sign this petition. You'll come straight back to it, and nobody will see that you signed.</p>
+        )}
         <h1 className="login-headline">Say it to campus.</h1>
         <p className="login-lede">
           A student-run space for Thapar. Post as a handle or as nobody at all. Your college email only proves you’re a
           student — no one here, moderators included, ever sees it.
         </p>
+
+        {stats?.ogLeft > 0 && (
+          <p className="og-countdown">
+            <span className="badge badge-og">OG</span>
+            <span><strong>{stats.ogLeft}</strong> of {stats.ogLimit} founding-member badges left. Join now and it’s yours for good.</span>
+          </p>
+        )}
 
         {step === 'email' ? (
           <form className="login-form" onSubmit={requestCode}>
@@ -118,10 +134,12 @@ export default function Login() {
         )}
 
         <ul className="login-points">
-          <li><strong>Anonymous to everyone.</strong> Pick a handle, or switch on ghost mode for a post.</li>
+          <li><strong>Anonymous to everyone.</strong> No one sees your name or email — not even moderators.</li>
+          <li><strong>Not lawless.</strong> Every account is tied to one college email, so rule-breakers get banned for real.</li>
           <li><strong>Moderated in public.</strong> Students moderate, and every removal names the rule it broke.</li>
-          <li><strong>Made for campus life.</strong> Canteen status, course reviews, buy and sell.</li>
+          <li><strong>Made for campus life.</strong> Placements, academics, hostel life and campus events.</li>
         </ul>
+        <LegalLinks />
       </section>
 
       <section className="login-peek" aria-hidden="true">

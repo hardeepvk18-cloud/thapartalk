@@ -4,6 +4,7 @@ import { useSession } from '../session.jsx';
 import { Icon } from './Icon.jsx';
 import { Dialog } from './Dialog.jsx';
 import { useToast } from './Toast.jsx';
+import { PushDialog } from './Push.jsx';
 
 const REASON_LABELS = {
   doxxing: 'Shares someone’s personal info',
@@ -18,7 +19,7 @@ const REASON_LABELS = {
  * The "⋯" menu on posts and comments: report, delete your own, or (mods) remove with a rule.
  * onChange(patch) lets the parent update the item locally.
  */
-export function ContentMenu({ targetType, item, onChange }) {
+export function ContentMenu({ targetType, item, onChange, onEdit }) {
   const { me } = useSession();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -36,7 +37,21 @@ export function ContentMenu({ targetType, item, onChange }) {
   const canReport = !item.isMine && item.status === 'live';
   const canDelete = item.isMine && item.status !== 'deleted';
   const canModerate = isMod && item.status !== 'deleted';
-  if (!canReport && !canDelete && !canModerate) return null;
+  const canEdit = !!onEdit && item.isMine && ['live', 'held'].includes(item.status);
+  const canPin = isMod && targetType === 'post' && item.status === 'live';
+  const canPush = me?.role === 'admin' && targetType === 'post' && item.status === 'live';
+  if (!canReport && !canDelete && !canModerate && !canEdit) return null;
+
+  async function togglePin() {
+    setOpen(false);
+    try {
+      await api('/mod/pin', { method: 'POST', body: { postId: item.id, pinned: !item.pinned } });
+      onChange?.({ pinned: !item.pinned });
+      toast(item.pinned ? 'Unpinned' : 'Pinned to the top of the feed');
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  }
 
   async function remove() {
     setOpen(false);
@@ -57,6 +72,21 @@ export function ContentMenu({ targetType, item, onChange }) {
       </button>
       {open && (
         <div className="menu-pop" role="menu">
+          {canEdit && (
+            <button role="menuitem" type="button" onClick={() => { setOpen(false); onEdit(); }}>
+              Edit
+            </button>
+          )}
+          {canPin && (
+            <button role="menuitem" type="button" onClick={togglePin}>
+              {item.pinned ? 'Unpin' : 'Pin to top'}
+            </button>
+          )}
+          {canPush && (
+            <button role="menuitem" type="button" onClick={() => { setOpen(false); setDialog('push'); }}>
+              Send as notification…
+            </button>
+          )}
           {canReport && (
             <button role="menuitem" type="button" onClick={() => { setOpen(false); setDialog('report'); }}>
               Report
@@ -79,6 +109,7 @@ export function ContentMenu({ targetType, item, onChange }) {
           )}
         </div>
       )}
+      {dialog === 'push' && <PushDialog post={item} onClose={() => setDialog(null)} />}
       {dialog === 'report' && <ReportDialog targetType={targetType} item={item} onClose={() => setDialog(null)} />}
       {(dialog === 'mod' || dialog === 'restore') && (
         <ModActionDialog

@@ -4,8 +4,11 @@ import { api } from '../api.js';
 import { useSession } from '../session.jsx';
 import { PostCard } from '../components/PostCard.jsx';
 import { SortBar } from '../components/SortBar.jsx';
-import { CanteenStrip } from '../components/Layout.jsx';
 import { spaceOf } from '../util.js';
+import { Icon } from '../components/Icon.jsx';
+import { VoiceBanner } from '../components/Voice.jsx';
+import { PushPrompt } from '../components/Push.jsx';
+import { SnapStrip } from '../components/Snaps.jsx';
 
 export default function Feed() {
   const { slug } = useParams();
@@ -72,18 +75,11 @@ export default function Feed() {
 
   return (
     <div className="feed">
-      {space ? (
-        <header className="space-head">
-          <span className="space-head-icon" aria-hidden="true">{space.icon}</span>
-          <div className="grow">
-            <h1>{space.name}</h1>
-            <p className="muted">{space.description}</p>
-          </div>
-          <Link to={`/submit?space=${space.slug}`} className="btn btn-primary">Post here</Link>
-        </header>
-      ) : (
-        <CanteenStrip />
-      )}
+      <CommunityHeader space={space} />
+      {!space && <SnapStrip />}
+      {!space && <VoiceBanner />}
+      {!space && <PushPrompt />}
+      <FlairChips active={slug} />
 
       <SortBar sort={sort} range={range} onChange={(next) => setParams(next.sort === 'top' ? next : { sort: next.sort }, { replace: true })} />
 
@@ -111,11 +107,54 @@ export default function Feed() {
   );
 }
 
+/** Horizontal flair filter for phones, where the left sidebar isn't shown. */
+function FlairChips({ active }) {
+  const { meta } = useSession();
+  return (
+    <nav className="flair-chips" aria-label="Filter by flair">
+      <Link to="/" className={`flair-chip ${!active ? 'is-active' : ''}`}>All</Link>
+      <Link to="/snaps" className="flair-chip flair-chip-snap">📸 Snaps</Link>
+      <Link to="/pact" className="flair-chip">💘 Pact</Link>
+      {meta.spaces.map((s) => (
+        <Link key={s.slug} to={`/s/${s.slug}`} className={`flair-chip ${active === s.slug ? 'is-active' : ''}`} style={{ '--h': s.hue }}>
+          {s.name}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Banner, icon, name and a Create Post button — the top of every subreddit page. */
+function CommunityHeader({ space }) {
+  const { meta } = useSession();
+  const [members, setMembers] = useState(null);
+  useEffect(() => {
+    api('/meta/stats').then((s) => setMembers(s.members)).catch(() => {});
+  }, []);
+  const name = space ? space.name : meta.appName;
+  const sub = space ? space.description : 'The student-run discussion board for Thapar';
+  return (
+    <header className="community" style={space ? { '--h': space.hue ?? 220 } : undefined}>
+      <div className={`community-banner ${space ? 'is-flair' : ''}`} aria-hidden="true" />
+      <div className="community-row">
+        <span className="community-icon" aria-hidden="true">{space ? space.icon : '🌙'}</span>
+        <div className="grow">
+          <h1>{name}</h1>
+          <p className="muted">{space ? sub : `${sub}${members ? ` · ${members} ${members === 1 ? 'member' : 'members'}` : ''}`}</p>
+        </div>
+        <Link to={`/submit${space ? `?space=${space.slug}` : ''}`} className="btn btn-quiet">
+          <Icon name="plus" size={18} /> Create Post
+        </Link>
+      </div>
+    </header>
+  );
+}
+
 function FeedSkeleton() {
   return (
     <div aria-label="Loading posts" role="status">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="skeleton-row">
+        <div key={i} className="skeleton-row card">
           <span className="sk sk-meta" />
           <span className="sk sk-title" />
           <span className="sk sk-line" />

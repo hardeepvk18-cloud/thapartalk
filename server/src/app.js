@@ -20,6 +20,13 @@ import canteenRoutes from './routes/canteens.js';
 import notificationRoutes from './routes/notifications.js';
 import uploadRoutes from './routes/uploads.js';
 import metaRoutes from './routes/meta.js';
+import wikiRoutes from './routes/wiki.js';
+import campusRoutes from './routes/campus.js';
+import adminRoutes from './routes/admin.js';
+import petitionRoutes from './routes/petitions.js';
+import pushRoutes from './routes/push.js';
+import pactRoutes from './routes/pact.js';
+import snapRoutes from './routes/snaps.js';
 
 export function createApp() {
   const app = express();
@@ -56,6 +63,13 @@ export function createApp() {
   api.use('/canteens', canteenRoutes);
   api.use('/notifications', notificationRoutes);
   api.use('/uploads', uploadRoutes);
+  api.use('/wiki', wikiRoutes);
+  api.use('/campus', campusRoutes);
+  api.use('/admin', adminRoutes);
+  api.use('/petitions', petitionRoutes);
+  api.use('/push', pushRoutes);
+  api.use('/pact', pactRoutes);
+  api.use('/snaps', snapRoutes);
   api.get('/health', (req, res) => res.json({ ok: true }));
   api.use((req, res) => res.status(404).json({ error: 'Not found' }));
   app.use('/api', api);

@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useSession } from '../session.jsx';
 import { timeAgo } from '../util.js';
 import { Avatar } from './Avatar.jsx';
 import { Icon } from './Icon.jsx';
+import { InviteCard, LeaderboardPanel, StreakChip } from './Campus.jsx';
+import { ThemeToggle } from './Theme.jsx';
+import { VoicePanel } from './Voice.jsx';
+import { InstallPrompt } from './Install.jsx';
 
 export function Brand({ size = 26 }) {
   const { meta } = useSession();
@@ -46,26 +50,71 @@ function UnreadDot() {
 export function Layout({ children }) {
   useUnreadPolling();
   return (
-    <div className="shell">
+    <div className="app">
       <a href="#main" className="skip-link">Skip to content</a>
       <TopBar />
-      <LeftRail />
-      <main id="main" className="main">{children}</main>
-      <RightRail />
+      <div className="shell">
+        <LeftRail />
+        <main id="main" className="main">{children}</main>
+        <RightRail />
+      </div>
       <BottomNav />
+      <InstallPrompt />
     </div>
   );
 }
 
 function TopBar() {
+  const { me } = useSession();
   return (
     <header className="topbar">
-      <Brand size={24} />
-      <NavLink to="/notifications" className="icon-btn bell" aria-label="Notifications">
-        <Icon name="bell" />
-        <UnreadDot />
-      </NavLink>
+      <Brand size={26} />
+      <SearchBox />
+      <div className="topbar-actions">
+        <StreakChip />
+        <NavLink to="/search" className="icon-btn mobile-only" aria-label="Search">
+          <Icon name="search" />
+        </NavLink>
+        <ThemeToggle />
+        <NavLink to="/petitions" className="voice-btn desktop-only">
+          <Icon name="megaphone" size={18} /> ThaparVoice
+        </NavLink>
+        <Link to="/submit" className="btn btn-ghost desktop-only">
+          <Icon name="plus" size={20} /> Create
+        </Link>
+        <NavLink to="/notifications" className="icon-btn bell" aria-label="Notifications">
+          <Icon name="bell" />
+          <UnreadDot />
+        </NavLink>
+        <Link to={`/u/${me.handle}`} className="topbar-me desktop-only" aria-label="Your profile" title={`${me.handle} · ${me.karma} karma`}>
+          <Avatar seed={me.avatarSeed} size={32} />
+        </Link>
+      </div>
     </header>
+  );
+}
+
+function SearchBox() {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const { pathname } = useLocation();
+  const [q, setQ] = useState(pathname === '/search' ? params.get('q') || '' : '');
+  useEffect(() => {
+    if (pathname !== '/search') setQ('');
+  }, [pathname]);
+  return (
+    <form
+      className="searchbox desktop-only"
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (q.trim().length >= 2) navigate(`/search?q=${encodeURIComponent(q.trim())}`);
+      }}
+    >
+      <Icon name="search" size={18} />
+      <label className="sr-only" htmlFor="top-search">Search posts</label>
+      <input id="top-search" type="search" placeholder="Search ThaparTalk" value={q} onChange={(e) => setQ(e.target.value)} />
+    </form>
   );
 }
 
@@ -74,50 +123,98 @@ function LeftRail() {
   const isMod = ['mod', 'admin'].includes(me.role);
   return (
     <nav className="rail rail-left" aria-label="Main">
-      <Brand />
-      <Link to="/submit" className="btn btn-primary btn-block">
-        <Icon name="plus" size={18} /> New post
-      </Link>
       <ul className="nav-list">
         <li><NavLink to="/" end><Icon name="home" /> Home</NavLink></li>
-        <li><NavLink to="/canteens"><Icon name="moon" /> Night canteens</NavLink></li>
         <li>
-          <NavLink to="/notifications"><Icon name="bell" /> Notifications <UnreadDot /></NavLink>
+          <NavLink to="/petitions" className="nav-voice">
+            <Icon name="megaphone" /> ThaparVoice <span className="nav-voice-tag">Petitions</span>
+          </NavLink>
         </li>
-        <li><NavLink to={`/u/${me.handle}`}><Icon name="user" /> Profile</NavLink></li>
+        <li>
+          <NavLink to="/snaps" className="nav-snap">
+            <Icon name="camera" /> Campus Snaps <span className="nav-snap-tag"><span className="snap-live-dot" aria-hidden="true" /> Live</span>
+          </NavLink>
+        </li>
+        <li><NavLink to="/pact" className="nav-pact"><span className="nav-emoji" aria-hidden="true">💘</span> Thapar Pact</NavLink></li>
+        <li><NavLink to="/wiki"><Icon name="book" /> Wiki &amp; FAQ</NavLink></li>
+        <li><NavLink to="/notifications"><Icon name="bell" /> Notifications <UnreadDot /></NavLink></li>
         {isMod && <li><NavLink to="/mod"><Icon name="shield" /> Mod queue</NavLink></li>}
+        {me.role === 'admin' && <li><NavLink to="/admin"><Icon name="plus" /> Post &amp; schedule</NavLink></li>}
       </ul>
-      <h2 className="rail-heading">Spaces</h2>
-      <ul className="nav-list">
-        {meta.spaces.map((s) => (
-          <li key={s.slug}>
-            <NavLink to={`/s/${s.slug}`}>
-              <span className="space-icon" aria-hidden="true">{s.icon}</span> {s.name}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-      <Link to={`/u/${me.handle}`} className="rail-me">
-        <Avatar seed={me.avatarSeed} size={32} />
-        <span>
-          <strong>{me.handle}</strong>
-          <span className="muted">{me.karma} karma</span>
-        </span>
-      </Link>
+      <details className="rail-section" open>
+        <summary className="rail-heading">Flairs <Icon name="chevron" size={16} /></summary>
+        <ul className="nav-list">
+          {meta.spaces.map((s) => (
+            <li key={s.slug}>
+              <NavLink to={`/s/${s.slug}`}>
+                <span className="space-icon" aria-hidden="true">{s.icon}</span> {s.name}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <p className="rail-foot">
+        <Link to="/rules">Rules</Link>
+        <Link to="/modlog">Mod log</Link>
+        <Link to="/privacy">Privacy</Link>
+        <Link to="/terms">Terms</Link>
+        <Link to="/grievance">Report a problem</Link>
+      </p>
     </nav>
   );
 }
 
 function RightRail() {
   return (
-    <aside className="rail rail-right" aria-label="Campus right now">
-      <CanteenPanel />
-      <TopThisWeek />
-      <p className="rail-foot">
-        <Link to="/rules">Community rules</Link>
-        <Link to="/modlog">Public mod log</Link>
-      </p>
+    <aside className="rail rail-right" aria-label="About this community">
+      <VoicePanel />
+      <AboutPanel />
+      <InviteCard />
+      <RulesPanel />
     </aside>
+  );
+}
+
+/** Like a subreddit's sidebar: what this is, members, online, and a post button. */
+function AboutPanel() {
+  const { meta } = useSession();
+  const [stats, setStats] = useState(null);
+  useEffect(() => {
+    api('/meta/stats').then(setStats).catch(() => {});
+  }, []);
+  return (
+    <section className="panel card about-panel">
+      <h2 className="panel-title">About {meta.appName}</h2>
+      <p className="muted">The student-run discussion board for Thapar. Verified students only, anonymous to everyone.</p>
+      {stats && (
+        <div className="about-stats">
+          <div><strong>{stats.members}</strong><span>Members</span></div>
+          <div><strong><span className="dot dot-open" aria-hidden="true" /> {stats.online}</strong><span>Online</span></div>
+        </div>
+      )}
+      <Link to="/submit" className="btn btn-primary btn-block">Create post</Link>
+      <Link to="/wiki" className="panel-link">Read the wiki &amp; FAQ</Link>
+    </section>
+  );
+}
+
+function RulesPanel() {
+  const { meta } = useSession();
+  return (
+    <section className="panel card">
+      <h2 className="panel-title">Rules</h2>
+      <ol className="rules-panel">
+        {meta.rules.map((r) => (
+          <li key={r.n}>
+            <details>
+              <summary>{r.title}</summary>
+              <p className="muted">{r.text}</p>
+            </details>
+          </li>
+        ))}
+      </ol>
+      <Link to="/modlog" className="panel-link">Public mod log</Link>
+    </section>
   );
 }
 
@@ -126,9 +223,9 @@ function BottomNav() {
   return (
     <nav className="bottomnav" aria-label="Main">
       <NavLink to="/" end><Icon name="home" /><span>Home</span></NavLink>
-      <NavLink to="/spaces"><Icon name="spaces" /><span>Spaces</span></NavLink>
-      <NavLink to="/submit" className="bottomnav-create" aria-label="New post"><Icon name="plus" size={26} /></NavLink>
-      <NavLink to="/canteens"><Icon name="moon" /><span>Canteens</span></NavLink>
+      <NavLink to="/snaps" className="bottomnav-snap"><Icon name="camera" /><span>Snaps</span></NavLink>
+      <NavLink to="/submit" className="bottomnav-create" aria-label="Create a post"><Icon name="plus" size={26} /></NavLink>
+      <NavLink to="/petitions" className="bottomnav-voice"><Icon name="megaphone" /><span>Voice</span></NavLink>
       <NavLink to={`/u/${me.handle}`}><Icon name="user" /><span>You</span></NavLink>
     </nav>
   );
@@ -147,7 +244,7 @@ export const STATUS_TEXT = { open: 'Open', closed: 'Closed', unknown: 'No recent
 function CanteenPanel() {
   const [canteens] = useCanteens();
   return (
-    <section className="panel">
+    <section className="panel card">
       <h2 className="panel-title">
         <Link to="/canteens">Night canteens</Link>
       </h2>
@@ -194,7 +291,7 @@ function TopThisWeek() {
   }, []);
   if (!posts?.length) return null;
   return (
-    <section className="panel">
+    <section className="panel card">
       <h2 className="panel-title">Top this week</h2>
       <ol className="top-list">
         {posts.map((p) => (

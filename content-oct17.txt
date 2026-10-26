@@ -1,0 +1,81 @@
+# ThaparTalk content batch: 74 posts across all 12 flairs, 17 Oct 8 pm to 19 Oct 8 pm (IST).
+# Load with:  npm run schedule -- content-oct17.txt
+# Lines whose time has already passed are skipped (add --past=now to post them right away).
+
+# ---------- Sat 17 Oct ----------
+2026-10-17 20:00 | ghost | hostel-life | Unpopular Opinion: H-Block mess food is actually better than J-Block this semester 💀 | Change my mind.
+2026-10-17 20:25 | ghost | memes | Me after solving 1 easy LeetCode question and considering myself the next Sundar Pichai 🤡
+2026-10-17 20:50 | ghost | night-canteen | Raat ke 2:30 baje G-Block night canteen pe maggi ke liye line dekh ke rona aa jata hai
+2026-10-17 21:15 | ghost | confessions | Library mein log padhne kam aur group gossip karne zyada aate hain. Quiet zone ka naam kharab kar rakha hai.
+2026-10-17 21:40 | campus-desk | lost-found | Lost something? Post it here | Title mein kya kho gaya + kahan (e.g. "Black bottle, LT-2"). Found something? Same format. ID card ki photo mein number blur kar dena.
+2026-10-17 22:05 | ghost | query | 3rd year electives mein AI/ML choose karu ya Cloud Computing? Career scope kismein zyada hai?
+2026-10-17 22:30 | ghost | hostel-life | Roommate ki midnight gaming ki aadat se kaise bachein? End-sem sir par hai aur Valorant ki screaming chal rahi hai.
+2026-10-17 22:55 | ghost | discussion | Library should stay open till 2 AM during end-sems. Agree? | Exam week mein raat ko padhne ki jagah hi nahi milti.
+2026-10-17 23:20 | ghost | memes | Expectations: competitive programming all night with coffee. Reality: scrolling reels at 4 AM in bed
+2026-10-17 23:45 | ghost | academics | Mid-sem exam schedule release ho gaya hai, prep kaisi chal rahi hai sabki?
+# ---------- Sun 18 Oct ----------
+2026-10-18 08:30 | ghost | hostel-life | Hostel M ke water cooler par line dekhi hai kisi ne subah subah? Pure block ka pani khatam hota hai.
+2026-10-18 08:57 | placement-desk | placements | 3rd years: OA prep kahan se kar rahe ho? | Striver sheet, LeetCode, GFG ya kuch aur? Apna plan likho, juniors ko bhi help hogi.
+2026-10-18 09:24 | ghost | discussion | B.Tech ke saath khud ke products build karna kitna zaroori hai off-campus hiring ke liye?
+2026-10-18 09:51 | ghost | query | Library se reference books kitne din ke liye issue hoti hain max? Fine kitna lagta hai?
+2026-10-18 10:18 | ghost | memes | Thapar professors explaining basic addition in 1st year vs asking to build an entire OS in the Operating Systems lab
+2026-10-18 10:45 | ghost | night-canteen | Night Canteen sandwich vs Hostel Mess midnight snack: what's your go-to option?
+2026-10-18 11:12 | events-desk | events | Saturnalia Fest 2026 star night mein kis artist ke aane ke rumors hain? Any official update?
+2026-10-18 11:39 | ghost | confessions | Mess mein egg roll ya special item ke din itni lambi line kyun lagti hai ki aadha ghanta waste ho jaye?
+2026-10-18 12:06 | ghost | discussion | Hostels mein Wi-Fi raat ko zero ho jata hai. Routers kab badlenge? | J, K, L walo ka kya haal hai?
+2026-10-18 12:20 | ghost | buy-sell | Second-hand Casio fx-991ES ka fair price kya hai campus pe? | Lena hai, kitne tak ka deal theek hai?
+2026-10-18 12:33 | ghost | courses | Open elective kaunsa liya aur kaisa nikla? | Course code + 1 line: easy/tough, attendance strict ya chill, grading kaisi thi.
+2026-10-18 13:00 | ghost | academics | Mathematics-III (Probability & Statistics) ke important topics bata do koi mid-sem ke liye.
+2026-10-18 13:27 | ghost | hostel-life | Hostel laundry service wale kapde gum karne lage hain aajkal. Kiska kiska experience kharab raha hai?
+2026-10-18 13:54 | ghost | night-canteen | Night Canteen ke uncle ke paas maggi aur cold coffee ke alawa aur kya try kar sakte hain?
+2026-10-18 14:21 | campus-desk | discussion | Thapar Pact October round khula hai. Bhara kisi ne? | 20 questions, results 1 November raat 8 baje. Sabse tough question kaunsa laga?
+2026-10-18 14:48 | ghost | memes | CGPA dropping faster than my crypto portfolio during a market crash
+2026-10-18 15:15 | ghost | query | Patiala station se campus aane ke liye best cab option ya auto fare kitna chal raha hai aajkal?
+2026-10-18 15:42 | ghost | confessions | Wi-Fi speed raat ke 2 baje hi achhi kyun chalti hai jab sone ka time hota hai?
+2026-10-18 16:09 | ghost | academics | Database Management Systems (DBMS) lab ke liye MySQL query practice kahan se karein?
+2026-10-18 16:36 | ghost | query | Thapar mein minor degree kab aur kaise opt kar sakte hain? CGPA criteria kya hai?
+2026-10-18 17:03 | ghost | hostel-life | Hostel rooms mein AC lagwane ki permission ka kya scene hai currently?
+2026-10-18 17:30 | placement-desk | placements | Interview experience share karo (anonymous chalega) | Company, role, rounds, kya pucha. Ek post se 100 juniors ki madad hoti hai.
+2026-10-18 17:57 | ghost | discussion | AI coding assistants (Cursor / Copilot) coding skills weak kar rahe hain ya productivity boost?
+2026-10-18 18:24 | ghost | night-canteen | Canteen owner uncle should officially accept UPI instead of cash change issues
+2026-10-18 18:51 | events-desk | events | Society recruitments mein seniors hamesha itne serious questions kyun puchte hain interview mein?
+2026-10-18 19:18 | ghost | memes | When your crush walks past you in the campus lane but you are wearing your worst hostel chappal
+2026-10-18 19:45 | ghost | confessions | Group projects mein sirf ek banda saara kaam karta hai aur baaki saare freeloader end mein credit le jate hain
+2026-10-18 20:12 | ghost | discussion | Food delivery agents should be allowed inside campus gates till 10 PM instead of stopping at main gate | Raat ko gate tak walk itna lamba padta hai.
+2026-10-18 20:39 | ghost | academics | Data Structures and Algorithms (DSA) ke liye standard textbook konsi follow karni chahiye?
+2026-10-18 21:06 | ghost | query | Sports complex timing kya hai evening mein? Badminton court ke liye booking kahan hoti hai?
+2026-10-18 21:33 | ghost | night-canteen | Paratha counter at Night Canteen: Aloo pyaaz or Paneer paratha? Debate shuru karo.
+2026-10-18 22:00 | events-desk | events | ACM / IEEE chapter hackathon ki registration link open ho gayi hai kya?
+2026-10-18 22:27 | ghost | hostel-life | B-Block balcony se sunset view is literally the best part of Thapar hostel life
+2026-10-18 22:54 | ghost | discussion | Remote work vs Hybrid culture: what do tech interns prefer in 2026?
+2026-10-18 23:21 | ghost | confessions | Ghar walo ko lagta hai main roz 8 ghante padhta hu | Sach: 8 ghante reels. Koi aur?
+2026-10-18 23:48 | ghost | memes | End-sems ki raat padhne baithne se pehle room ki poori safai karna
+# ---------- Mon 19 Oct ----------
+2026-10-19 08:30 | ghost | academics | Compiler Design aur Operating Systems ek saath padhna kitna tough hai ek semester mein?
+2026-10-19 08:57 | ghost | query | F-Block classrooms mein projector connection ke liye Type-C adapter kiska mil sakta hai?
+2026-10-19 09:24 | ghost | confessions | Proctoring system aur mid-sem online quiz ka portal crash hona fixed hai har semester
+2026-10-19 09:51 | placement-desk | placements | Internship ke liye off-campus apply kiya kisi ne? | LinkedIn, Wellfound, cold email: kya kaam aaya? Response rate share karo.
+2026-10-19 10:18 | ghost | night-canteen | Late night project debugging session + Night Canteen tea = Ultimate Engineering combo
+2026-10-19 10:45 | ghost | discussion | Open source contributions vs building personal SaaS apps: which looks better on a resume?
+2026-10-19 11:12 | events-desk | events | Crescendo (Cultural Fest) ke liye dance / music societies ki auditions kab se start ho rahi hain?
+2026-10-19 11:39 | ghost | discussion | Har floor pe water purifiers hone chahiye academic blocks mein. Summer mein paani ki bahut problem hoti hai
+2026-10-19 11:50 | ghost | buy-sell | Passing out seniors: cooler, cycle, mattress kab bechte ho? | Sem end pe dhoondhu ya July mein?
+2026-10-19 12:06 | ghost | courses | 3rd sem mein sabse tough course kaunsa laga? | poll: DSA / Discrete Maths / OOPs / Computer Architecture / Kuch aur
+2026-10-19 12:33 | ghost | academics | CSED 2nd year mein koi group study partner chahiye DBMS assignment ke liye? | Comment karo, group bana lete hai.
+2026-10-19 13:00 | ghost | hostel-life | Hostel ka sabse annoying rule kaunsa hai? | poll: In-time / Guest rules / Electric appliance ban / Mess timing / Laundry
+2026-10-19 13:27 | ghost | memes | Mess menu: Paneer. Reality: 90% gravy, 3 small pieces floating like Titanic
+2026-10-19 13:54 | ghost | query | Printing shop kahan hai campus ke andar jo sasti padti hai assignments ke liye?
+2026-10-19 14:21 | ghost | night-canteen | Momos quality pichle kuch dino mein kafi down ho gayi hai night canteen ki. Agree or disagree?
+2026-10-19 14:48 | events-desk | events | Ojasvini fest ke events mein non-Thapar students allow hain ya sirf intra-college hai?
+2026-10-19 15:15 | ghost | confessions | Kisi ko pasand nahi hu main, par sabko meri notes copy karni hai. Matlab hadh hai!
+2026-10-19 15:42 | ghost | academics | Research papers publish karne ka process kya hota hai B.Tech students ke liye Thapar mein?
+2026-10-19 16:09 | ghost | discussion | Will AI replace junior developers in the next 3 years? Let's discuss.
+2026-10-19 16:36 | ghost | lost-found | Campus mein mili cheezein kahan jama hoti hai? | Security office ya hostel office? Kisi ko pata ho toh batao.
+2026-10-19 17:03 | ghost | discussion | Central library reading hall mein aur charging sockets chahiye. Extension cord leke baithna padta hai
+2026-10-19 17:30 | events-desk | events | Annual Sports Meet (Urja) ki team registrations kahan karni padegi?
+2026-10-19 17:57 | ghost | night-canteen | Who else survives on chips and energy drinks during end-sem submission week?
+2026-10-19 18:24 | ghost | academics | Minor degree in CSE vs core courses: workload management tips?
+2026-10-19 18:51 | ghost | discussion | Attendance 75% ki jagah 65% honi chahiye un students ke liye jo internships ya startups pe kaam kar rahe hain?
+2026-10-19 19:18 | events-desk | events | Looking for a band member / guitarist for the upcoming fest acoustic jam session
+2026-10-19 19:45 | events-desk | events | Tech fest ke coding competition mein overnight hackathon hoga ya 6-hour sprint?
+2026-10-19 20:12 | ghost | discussion | Is India's startup ecosystem shifting focus back to core engineering rather than just UI wrappers?

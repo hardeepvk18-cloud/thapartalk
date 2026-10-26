@@ -8,6 +8,9 @@ function describe(e, meta) {
   const what = e.targetType === 'post' ? `a post${e.space ? ` in ${spaceOf(meta, e.space).name}` : ''}` : 'a comment';
   if (e.action === 'auto_hold') return `${what[0].toUpperCase()}${what.slice(1)} was hidden for review after ${meta.flagThreshold} reports`;
   if (e.action === 'restore') return `${e.modHandle} restored ${what}`;
+  if (e.action === 'pin') return `${e.modHandle} pinned ${what} to the top`;
+  if (e.action === 'unpin') return `${e.modHandle} unpinned ${what}`;
+  if (e.action === 'reveal') return `${e.modHandle} revealed the anonymous author of ${what} under Rule ${e.rule}: ${e.ruleTitle}. The identity stays private and every reveal is logged.`;
   return `${e.modHandle} removed ${what} under Rule ${e.rule}: ${e.ruleTitle}${e.banned ? ', and gave the author a temporary ban' : ''}`;
 }
 

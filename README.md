@@ -27,6 +27,10 @@ npm run set-role -- you@thapar.edu admin
 
 Admins can promote mods from the Mod queue page.
 
+## Phone notifications
+
+Run `npm run vapid` once, put the three printed lines in `server/.env` (and your host's env vars), restart. Never change the keys after launch: new keys drop every subscription. On iPhone, notifications only work after "Add to Home Screen".
+
 ## Tests
 
 ```bash
@@ -93,6 +97,18 @@ client/src
 | Moderation without censorship | Auto-hold at N flags in one atomic update; removals must cite a rule; every action goes into a public log; "criticism is allowed" is itself a rule. | `routes/flags.js`, `routes/mod.js` |
 | Abuse limits | Sliding-window rate limits per user/IP; ghost posts capped per day (IST); OTP attempts capped and codes consumed atomically. | `middleware/rateLimit.js`, `routes/auth.js` |
 | Security | httpOnly SameSite cookie + Origin check against CSRF, CSP via Helmet, input validation with Zod, only http(s) links allowed, self-hosted fonts (no visitor IPs sent to Google). | `app.js`, `middleware/origin.js` |
+
+| Daily habit loop | Question of the Day rotates through a bank (deterministic by IST date, so every server agrees); results stay hidden until you answer; one vote per user per day via a unique index. | `routes/campus.js`, `lib/campus.js` |
+| Streaks without races | Streak update is a conditional write on the stored day, so two simultaneous actions can't double-increment. IST day boundaries are unit-tested. | `lib/streak.js` |
+| Hostel leaderboard | Aggregation pipeline (`$lookup` users → group by hostel) over the week's named posts and comments. Anonymous posts never count, and a hostel needs 3+ contributors to appear, so no entry points at one person. | `routes/campus.js` |
+| ThaparVoice petitions | Public pages (shareable without a login wall), signing needs a verified account. A unique `(petition, user)` index makes "one signature per student" a database guarantee; the count is an atomic `$inc`, and a conditional update records the goal moment exactly once. At the goal any member can download a PDF (pdfkit) with only totals, year/hostel groups of 10+ and anonymous comments, plus a code anyone can check at `/petitions/verify/:code`. Status updates notify every signer — the retention loop. | `routes/petitions.js`, `lib/petitionReport.js` |
+| Phone notifications | Web push (VAPID, `web-push`). Two daily slots (1 pm, 9 pm IST) with a unique `(day, slot)` index, so there can never be a third and a slot is claimed atomically and sent once; 9 pm falls back to the day's top post. Replies and petition updates push too, capped at 6/day per person, each category switchable. Dead subscriptions (410) are pruned. | `lib/push.js`, `lib/pushSlots.js` |
+| Photo review for new accounts | A new account's first two image posts are created `held` (holdReason `new-image`) and appear in the mod queue; approving one increments `imagesApproved`. Mods, admins and desks skip it. | `lib/publish.js`, `routes/mod.js` |
+| Privacy-light analytics | Daily actives stored as unique `(day, user)` rows (written once per user per day, TTL 400 days), anonymous visit counters per `?ref=` tag, and the signup's first-touch tag. Admin numbers: actives, weekly actives, 7-day return rate, signups by source. | `lib/analytics.js`, `routes/admin.js` |
+| Thapar Pact | Monthly cycle per IST month; results on the 1st at 8 pm, claimed once (`open → matching → revealed`). Score = weighted similarity across 5 categories. Greedy pairing (best pairs first, max 3 each, then anyone unmatched gets their best option), stored once per pair so both sides see it. 18+ checked at submit, birth date never stored; Instagram shown only after both press Connect. | `lib/pact.js`, `routes/pact.js` |
+| Campus Snaps | Photo-only; lifetime from `SNAP_HOURS` (72 at launch, then 24). Admin can star a snap into Highlights (kept 30 days, shown apart from the live story). Always under the handle (photos show people). Own upload path (`snap-*.webp`, EXIF stripped) so expiry can delete the file safely; scheduler deletes expired snaps, TTL index is a backstop. One `SnapSeen` row per person per snap makes views, reactions and reports count once. "I’m in this photo" hides instantly; 3 other reports hide; mods restore or remove. 10 a day per person. | `routes/snaps.js`, `models/Snap.js` |
+| Scheduled posts | A worker claims due rows with an atomic `pending → publishing` update, so two servers can never publish the same post twice; stuck rows are failed, not retried blindly. | `lib/scheduler.js` |
+| Shareable growth loops | Weekly "Campus Wrapped" and every post render to story-sized images on a canvas; WhatsApp deep links with pre-written invites; OG-badge countdown on the login page. | `components/shareCard.js`, `components/Campus.jsx` |
 
 **Known limits (good "what would you change at 10×?" answers):** the rate limiter is in-memory (move to Redis for more than one server); images are on local disk (move to object storage + CDN); hot feed page 1 could be cached in Redis; automod is regex-only (add an ML toxicity check).
 

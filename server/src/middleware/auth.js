@@ -1,6 +1,7 @@
 import { User } from '../models/User.js';
 import { SESSION_COOKIE, readSession } from '../lib/identity.js';
 import { HttpError } from '../lib/http.js';
+import { markActive } from '../lib/analytics.js';
 
 export async function loadUser(req, res, next) {
   const token = req.cookies?.[SESSION_COOKIE];
@@ -9,6 +10,7 @@ export async function loadUser(req, res, next) {
     const user = await User.findById(session.uid);
     if (user) {
       req.user = user;
+      if (user.onboarded && !user.desk) markActive(user._id);
       // Throttled write so every request doesn't hit the DB twice.
       if (!user.lastActiveAt || Date.now() - user.lastActiveAt.getTime() > 5 * 60 * 1000) {
         User.updateOne({ _id: user._id }, { $set: { lastActiveAt: new Date() } }).catch(() => {});

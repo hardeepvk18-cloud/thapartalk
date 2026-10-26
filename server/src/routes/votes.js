@@ -7,6 +7,7 @@ import { Vote } from '../models/misc.js';
 import { HttpError, assertObjectId } from '../lib/http.js';
 import { hotScoreExpr, crossedMilestone } from '../lib/ranking.js';
 import { notify } from '../lib/notify.js';
+import { touchStreak } from '../lib/streak.js';
 import { requireMember } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
@@ -85,6 +86,7 @@ router.post(
       }
     }
 
+    if (input.value !== 0) await touchStreak(req.user);
     res.json({ score: updated.score, myVote: input.value });
   },
 );

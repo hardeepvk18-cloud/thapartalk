@@ -1,0 +1,58 @@
+# ThaparTalk launch batch: 48 posts, 4 per flair, 15-18 Oct. Paste into Admin → "Schedule many at once".
+# Questions and polls only, no made-up events. Replace anything that isn't true on campus right now.
+
+# ---------- Thu 15 Oct ----------
+2026-10-15 08:30 | campus-desk | discussion | Welcome to ThaparTalk: what should this place be? | Only @thapar.edu people here, and you can post anonymously. Tell us what you want more of: placement info, hostel stuff, memes, petitions? Sab bolo, we'll build around it.
+2026-10-15 09:15 | ghost | academics | Attendance 75% se kam ho gaya toh actually kya hota hai? | Seniors batao, debar sach mein hota hai ya bas darate hai? Medical lagane ka process kya hai?
+2026-10-15 10:00 | ghost | hostel-life | Mess ka sabse best din kaunsa hai? | poll: Monday / Wednesday / Friday / Sunday / Koi nahi 💀
+2026-10-15 11:00 | placement-desk | placements | 3rd years: OA prep kahan se kar rahe ho? | Striver sheet, LeetCode, GFG, ya kuch aur? Apna plan likho, juniors ko bhi help hogi.
+2026-10-15 12:15 | ghost | query | Library raat ko kitne baje tak khuli rehti hai exams ke time? | Normal days aur exam week dono ka timing pata ho toh batao.
+2026-10-15 13:30 | ghost | memes | Thapar students when the prof says "this won't come in the exam" | Comment mein apna best reaction meme describe karo 😭
+2026-10-15 15:00 | ghost | courses | Open elective kaunsa liya aur kaisa nikla? | Course ka naam + 1 line: easy/tough, attendance strict ya chill, grading kaisi thi.
+2026-10-15 17:00 | ghost | night-canteen | Raat 1 baje campus mein kya kya khula hota hai? | Ek list bana dete hai sab milke. Canteen + timing + kya best milta hai.
+2026-10-15 18:30 | events-desk | events | Is saal fest mein kaun sa artist chahiye? | poll: Punjabi singer / Rapper / DJ night / Stand-up comedian / Band
+2026-10-15 20:00 | ghost | confessions | Sab 8 baje uthne ka plan bana ke 10:58 pe uthte hai ya sirf main? | Aaj ka 9 baje wala lecture bhi gaya.
+2026-10-15 21:15 | campus-desk | lost-found | Lost something? Post it here | Title mein kya kho gaya + kahan (e.g. "Black bottle, LT-2"). Found something? Same format. Phone/ID cards ki photo mein number blur kar dena.
+2026-10-15 22:30 | campus-desk | buy-sell | How Buy / Sell works here | Price title mein likho, e.g. "Cycle - ₹2500". Apna number sirf apne naam se wale post mein daal sakte ho, anonymous mein nahi. Passing out seniors: cooler, mattress, books yahan becho.
+
+# ---------- Fri 16 Oct ----------
+2026-10-16 08:45 | ghost | hostel-life | Hostel mein sabse underrated cheez kya hai? | Mere liye raat 2 baje ki corridor wali baatein. Tumhara?
+2026-10-16 09:30 | ghost | academics | Mid sems ke liye PYQs kahan milte hai? | Koi drive link ya senior ka contact? Branch bhi batao kis ke liye chahiye.
+2026-10-16 10:30 | placement-desk | placements | Internship ke liye off-campus apply kiya kisi ne? | LinkedIn, Internshala, cold email: kya kaam aaya? Response rate share karo.
+2026-10-16 11:30 | ghost | query | Bank account / scholarship ka kaam kahan se hota hai campus mein? | First year hu, kisi ko pata ho toh office aur timing batao.
+2026-10-16 12:45 | ghost | discussion | Thapar ka sabse overrated cheez kya hai? | Honest answers only. Ek line mein.
+2026-10-16 14:00 | ghost | memes | Mess ki daal: "Ek nayi shuruaat" | Har din ek nayi texture 🫠
+2026-10-16 15:30 | ghost | courses | 3rd sem ke courses mein sabse tough kaunsa laga? | poll: DSA / Discrete Maths / OOPs / Computer Architecture / Kuch aur
+2026-10-16 17:00 | ghost | night-canteen | Best maggi on campus? | Canteen ka naam + maggi ka type. Cheese wali counts.
+2026-10-16 18:30 | events-desk | events | Club recruitments: kaunse clubs abhi bhi le rahe hai? | Club members, apna recruitment post karo yahan with last date. Juniors ko pata hi nahi chalta.
+2026-10-16 20:00 | ghost | confessions | First year mein jo galti ki, voh juniors na kare | Mera: sirf CGPA pe focus, koi skill nahi seekhi. Tumhara?
+2026-10-16 21:30 | ghost | lost-found | ID card kho gaya toh duplicate kaise banta hai? | Kitna fine lagta hai aur kahan apply karna hai?
+2026-10-16 22:30 | ghost | buy-sell | Second hand cycle ka fair price kya hai campus mein? | Lene ka soch raha hu, kitne tak ka deal theek hai?
+
+# ---------- Sat 17 Oct ----------
+2026-10-17 09:30 | ghost | hostel-life | Roommate ke saath sabse badi ladai kis baat pe hoti hai? | poll: AC / light on raat ko / safai / guests / alarm 😤
+2026-10-17 10:30 | ghost | academics | CGPA kam hai, kya ab bhi achhi placement mil sakti hai? | Seniors with <7, apna experience batao please. Bahut log yahi soch rahe hai.
+2026-10-17 11:30 | placement-desk | placements | Interview experience share karo (anonymous chalega) | Company, role, rounds, kya pucha. Ek post se 100 juniors ki madad hogi.
+2026-10-17 12:30 | ghost | query | Campus ke paas sabse sasta xerox / print kahan hota hai? | Rate bhi batao per page.
+2026-10-17 13:30 | ghost | discussion | Thapar mein weekend pe kya karte ho? | Patiala ghoomna, hostel mein sona, ya padhai (jhooth mat bolna)?
+2026-10-17 14:30 | ghost | memes | Group project mein 4 log, kaam 1 kar raha hai | Ab tak ka score: 1 lead, 3 "bro main PPT bana dunga"
+2026-10-17 15:30 | ghost | courses | Kaunsa prof ka course lena chahiye agar attendance chill chahiye? | Naam mat likho agar uncomfortable ho, course code bhi chalega.
+2026-10-17 17:00 | ghost | night-canteen | Night canteen pe sabse jada paisa kis cheez pe udate ho? | poll: Maggi / Paratha / Cold coffee / Sandwich / Momos
+2026-10-17 18:30 | events-desk | events | Weekend pe campus mein kya ho raha hai? | Koi bhi event, match, workshop ya jamming: comment mein daalo, hum next week se weekly list banayenge.
+2026-10-17 20:30 | ghost | confessions | Ghar walo ko lagta hai main roz 8 ghante padhta hu | Sach: 8 ghante reels. Koi aur?
+2026-10-17 21:30 | ghost | lost-found | Campus mein mili cheezein kahan jama hoti hai? | Security office ya hostel office? Kisi ko pata ho toh batao.
+2026-10-17 22:30 | ghost | buy-sell | Cooler kharidna better hai ya rent pe lena? | Seniors kya karte the? Next summer ke liye abhi se soch raha hu.
+
+# ---------- Sun 18 Oct ----------
+2026-10-18 10:00 | ghost | hostel-life | Hostel mein sabse jaroori cheez jo first year mein laana bhul gaye? | Mera: extension board. Tumhara?
+2026-10-18 11:00 | ghost | academics | Padhai ke liye best jagah campus pe? | poll: Library / Room / Reading room / Canteen / Padhai? 😶
+2026-10-18 12:00 | placement-desk | placements | Resume review thread: apna resume ka sabse weak part batao | Seniors bata denge kaise fix kare. Personal details hata ke likhna.
+2026-10-18 13:00 | ghost | query | Gym ka timing aur fee kya hai? | Aur kya first year allowed hai?
+2026-10-18 14:00 | ghost | discussion | Agar ek rule campus ka change kar sakte toh kaunsa? | Sabse jyada upvote wala ThaparVoice pe petition ban sakta hai.
+2026-10-18 15:00 | ghost | memes | 9 baje ka lecture vs 9 baje ka alarm | Alarm hamesha jeet-ta hai.
+2026-10-18 16:00 | ghost | courses | Kaunsa elective GPA ke liye best hai? | Aur kaunsa actually kuch sikhata hai? Dono batao.
+2026-10-18 17:30 | ghost | night-canteen | Raat ko khana order karne ka best option kya hai ab? | Gate tak delivery ka scene kya hai abhi?
+2026-10-18 18:30 | events-desk | events | Kaunsa sport tournament chahiye inter-hostel? | poll: Cricket / Football / Basketball / BGMI / Valorant
+2026-10-18 20:30 | ghost | confessions | Thapar aake sabse jada kya badla tumhare andar? | Achha ya bura, dono chalega.
+2026-10-18 21:30 | ghost | lost-found | Pro tip: bottle / umbrella pe naam ka sticker laga do | Lost & found mein aadhi cheezein bina naam ki hoti hai.
+2026-10-18 22:30 | ghost | buy-sell | Books / notes bechne ka best time kab hai? | Sem end pe ya new sem start pe? Seniors batao.

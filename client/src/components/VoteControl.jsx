@@ -4,7 +4,7 @@ import { compact } from '../util.js';
 import { Icon } from './Icon.jsx';
 import { useToast } from './Toast.jsx';
 
-export function VoteControl({ targetType, item, size = 18 }) {
+export function VoteControl({ targetType, item, size = 16 }) {
   const toast = useToast();
   const [state, setState] = useState({ score: item.score, myVote: item.myVote });
   const [bump, setBump] = useState(0);
@@ -30,7 +30,7 @@ export function VoteControl({ targetType, item, size = 18 }) {
 
   const label = targetType === 'post' ? 'post' : 'comment';
   return (
-    <div className={`vote ${state.myVote === 1 ? 'is-up' : ''} ${state.myVote === -1 ? 'is-down' : ''}`}>
+    <div className={`vote ${state.myVote === 1 ? 'is-up' : ''} ${state.myVote === -1 ? 'is-down' : ''}`} onClick={(e) => e.stopPropagation()}>
       <button
         type="button"
         className="vote-btn vote-up"

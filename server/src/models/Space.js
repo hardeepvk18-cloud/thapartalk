@@ -4,6 +4,7 @@ const spaceSchema = new mongoose.Schema({
   slug: { type: String, required: true, unique: true },
   name: { type: String, required: true },
   icon: String,
+  hue: { type: Number, default: 220 },
   description: String,
   order: { type: Number, default: 0 },
   ghostDefault: { type: Boolean, default: false },

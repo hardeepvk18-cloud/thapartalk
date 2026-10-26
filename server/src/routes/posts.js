@@ -4,13 +4,14 @@ import { config } from '../config.js';
 import { Post } from '../models/Post.js';
 import { Comment } from '../models/Comment.js';
 import { Space } from '../models/Space.js';
-import { Vote, PollVote } from '../models/misc.js';
+import { Vote, PollVote, Save } from '../models/misc.js';
 import { HttpError, assertObjectId, encodeCursor, decodeCursor } from '../lib/http.js';
-import { hotScore } from '../lib/ranking.js';
 import { scanFields } from '../lib/automod.js';
+import { createSchema, createPost, automodError } from '../lib/publish.js';
 import { serializeComment } from '../lib/serialize.js';
 import { serializePostsFor } from '../lib/viewerState.js';
 import { notify } from '../lib/notify.js';
+import { touchStreak } from '../lib/streak.js';
 import { requireAuth, requireMember } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
@@ -25,11 +26,6 @@ function startOfTodayIST() {
 
 const isMod = (user) => user && ['mod', 'admin'].includes(user.role);
 const isAuthor = (doc, user) => user && String(doc.author?._id ?? doc.author) === String(user._id);
-
-function automodError(matches) {
-  const kinds = [...new Set(matches.map((m) => m.label))].join(', ');
-  return new HttpError(422, `Remove the ${kinds} before posting — personal info isn't allowed (Rule 1).`, { matches });
-}
 
 // ---------- Feed ----------
 
@@ -49,6 +45,18 @@ router.get('/', requireAuth, async (req, res) => {
   if (q.space) filter.space = q.space;
   if (q.sort === 'top' && q.t !== 'all') filter.createdAt = { $gte: new Date(Date.now() - SINCE_MS[q.t]) };
 
+  // Like a subreddit: pinned posts (announcements, megathreads) sit on top of the Hot feed.
+  // They're excluded from the ranked pages so they never appear twice.
+  let pinned = [];
+  if (q.sort === 'hot') {
+    filter.pinned = { $ne: true };
+    if (!q.cursor) {
+      const pinFilter = { status: 'live', pinned: true };
+      if (q.space) pinFilter.space = q.space;
+      pinned = await Post.find(pinFilter).sort({ pinnedAt: -1 }).limit(3).populate('author');
+    }
+  }
+
   const field = { hot: 'hotScore', top: 'score', new: null }[q.sort];
   const sort = field ? { [field]: -1, _id: -1 } : { _id: -1 };
 
@@ -63,9 +71,44 @@ router.get('/', requireAuth, async (req, res) => {
   const page = rows.slice(0, q.limit);
   const last = page[page.length - 1];
   res.json({
-    posts: await serializePostsFor(page, req.user),
+    posts: await serializePostsFor([...pinned, ...page], req.user),
     nextCursor: rows.length > q.limit ? encodeCursor(field ? last[field] : null, last._id) : null,
   });
+});
+
+// ---------- Search ----------
+
+router.get('/search', requireAuth, async (req, res) => {
+  const q = z
+    .object({ q: z.string().trim().min(2, 'Type at least 2 characters').max(100), space: z.string().max(40).optional() })
+    .parse(req.query);
+  const filter = { status: 'live', $text: { $search: q.q } };
+  if (q.space) filter.space = q.space;
+  // Named textScore so it can't overwrite the post's vote score.
+  const rows = await Post.find(filter, { textScore: { $meta: 'textScore' } })
+    .sort({ textScore: { $meta: 'textScore' }, _id: -1 })
+    .limit(30)
+    .populate('author');
+  res.json({ posts: await serializePostsFor(rows, req.user) });
+});
+
+// ---------- Saved posts ----------
+
+router.get('/saved', requireAuth, async (req, res) => {
+  const saves = await Save.find({ user: req.user._id }).sort({ _id: -1 }).limit(100).lean();
+  const posts = await Post.find({ _id: { $in: saves.map((s) => s.post) }, status: { $in: ['live', 'removed', 'deleted'] } }).populate('author');
+  const byId = new Map(posts.map((p) => [String(p._id), p]));
+  const ordered = saves.map((s) => byId.get(String(s.post))).filter(Boolean);
+  res.json({ posts: await serializePostsFor(ordered, req.user) });
+});
+
+router.post('/:id/save', requireMember, async (req, res) => {
+  const { saved } = z.object({ saved: z.boolean() }).parse(req.body);
+  const postId = assertObjectId(req.params.id, 'post');
+  if (!(await Post.exists({ _id: postId }))) throw new HttpError(404, "That post doesn't exist");
+  if (saved) await Save.updateOne({ user: req.user._id, post: postId }, { $setOnInsert: { user: req.user._id, post: postId } }, { upsert: true });
+  else await Save.deleteOne({ user: req.user._id, post: postId });
+  res.json({ saved });
 });
 
 // ---------- Single post ----------
@@ -82,93 +125,52 @@ router.get('/:id', requireAuth, async (req, res) => {
 
 // ---------- Create ----------
 
-const httpUrl = z
-  .string()
-  .trim()
-  .url()
-  .max(500)
-  .refine((u) => /^https?:\/\//i.test(u), 'Only http(s) links');
-
-const createSchema = z
-  .object({
-    space: z.string().min(1).max(40),
-    type: z.enum(['text', 'image', 'poll', 'link']),
-    title: z.string().trim().min(3, 'Title is too short').max(200),
-    body: z.string().trim().max(10000).default(''),
-    imageUrls: z.array(z.string().regex(/^\/uploads\/[a-f0-9]{32}\.webp$/)).max(4).default([]),
-    link: httpUrl.optional(),
-    poll: z
-      .object({
-        options: z.array(z.string().trim().min(1).max(80)).min(2).max(6),
-        durationHours: z.number().int().min(1).max(168).default(24),
-      })
-      .optional(),
-    isGhost: z.boolean().default(false),
-  })
-  .superRefine((p, ctx) => {
-    if (p.type === 'image' && !p.imageUrls.length) ctx.addIssue({ code: 'custom', path: ['imageUrls'], message: 'Add at least one image' });
-    if (p.type === 'poll' && !p.poll) ctx.addIssue({ code: 'custom', path: ['poll'], message: 'Add poll options' });
-    if (p.type === 'link' && !p.link) ctx.addIssue({ code: 'custom', path: ['link'], message: 'Add a link' });
-  });
-
 router.post(
   '/',
   requireMember,
-  rateLimit({ name: 'post-create', windowMs: 60 * 60 * 1000, max: 10, message: "You've posted a lot this hour — try again later" }),
+  rateLimit({
+    name: 'post-create',
+    windowMs: 60 * 60 * 1000,
+    max: 10,
+    message: "You've posted a lot this hour — try again later",
+    skip: (req) => req.user?.role === 'admin',
+  }),
   async (req, res) => {
     const input = createSchema.parse(req.body);
-    const space = await Space.findOne({ slug: input.space });
-    if (!space) throw new HttpError(400, 'Pick a space');
 
-    if (input.isGhost) {
+    // Admins seed the board in the first weeks, so the daily ghost cap doesn't apply to them.
+    if (input.isGhost && req.user.role !== 'admin') {
       const todayCount = await Post.countDocuments({ author: req.user._id, isGhost: true, createdAt: { $gte: startOfTodayIST() } });
       if (todayCount >= config.ghostPostsPerDay) {
         throw new HttpError(429, `You can make ${config.ghostPostsPerDay} ghost posts a day. Post with your handle or try tomorrow.`);
       }
     }
 
-    const matches = await scanFields(
-      {
-        title: input.title,
-        body: input.body,
-        ...(input.poll ? { poll: input.poll.options.join('\n') } : {}),
-        ...(input.link ? { link: input.link } : {}),
-      },
-      // Sellers may share their own number in Buy/Sell, but never anonymously.
-      { allowPhone: space.allowContact && !input.isGhost },
-    );
-    if (matches.length) throw automodError(matches);
-
-    const now = new Date();
-    const post = await Post.create({
-      space: space.slug,
-      author: req.user._id,
-      isGhost: input.isGhost,
-      type: input.type,
-      title: input.title,
-      body: input.body,
-      imageUrls: input.type === 'image' ? input.imageUrls : [],
-      link: input.type === 'link' ? input.link : undefined,
-      poll:
-        input.type === 'poll'
-          ? {
-              options: input.poll.options.map((text) => ({ text, votes: 0 })),
-              totalVotes: 0,
-              closesAt: new Date(now.getTime() + input.poll.durationHours * 3600e3),
-            }
-          : undefined,
-      // Authors auto-upvote their own post (no karma for it), like Reddit.
-      ups: 1,
-      score: 1,
-      hotScore: hotScore(1, now),
-      createdAt: now,
-    });
-    await Vote.create({ user: req.user._id, targetType: 'post', target: post._id, value: 1 });
+    const post = await createPost(req.user, input);
     await post.populate('author');
     const [serialized] = await serializePostsFor([post], req.user);
     res.status(201).json({ post: serialized });
   },
 );
+
+// ---------- Edit own post (body only, like Reddit) ----------
+
+router.patch('/:id', requireMember, async (req, res) => {
+  const { body } = z.object({ body: z.string().trim().max(10000) }).parse(req.body);
+  const post = await Post.findById(assertObjectId(req.params.id, 'post'));
+  if (!post || !isAuthor(post, req.user) || !['live', 'held'].includes(post.status)) {
+    throw new HttpError(404, "That post doesn't exist");
+  }
+  const space = await Space.findOne({ slug: post.space });
+  const matches = await scanFields({ body }, { allowPhone: !!space?.allowContact && !post.isGhost });
+  if (matches.length) throw automodError(matches);
+  post.body = body;
+  post.editedAt = new Date();
+  await post.save();
+  await post.populate('author');
+  const [serialized] = await serializePostsFor([post], req.user);
+  res.json({ post: serialized });
+});
 
 // ---------- Delete own post ----------
 
@@ -201,6 +203,7 @@ router.post('/:id/poll-vote', requireMember, async (req, res) => {
     { $inc: { [`poll.options.${option}.votes`]: 1, 'poll.totalVotes': 1 } },
     { new: true },
   ).populate('author');
+  await touchStreak(req.user);
   const [serialized] = await serializePostsFor([updated], req.user);
   res.json({ post: serialized });
 });
@@ -270,6 +273,7 @@ router.post(
       score: 1,
     });
     await Vote.create({ user: req.user._id, targetType: 'comment', target: comment._id, value: 1 });
+    await touchStreak(req.user);
 
     const recipient = parent ? parent.author : post.author;
     if (String(recipient) !== String(req.user._id)) {

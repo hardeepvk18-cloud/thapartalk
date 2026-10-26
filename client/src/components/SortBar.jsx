@@ -1,7 +1,9 @@
+import { Icon } from './Icon.jsx';
+
 const SORTS = [
-  { id: 'hot', label: 'Hot' },
-  { id: 'new', label: 'New' },
-  { id: 'top', label: 'Top' },
+  { id: 'hot', label: 'Hot', icon: 'flame' },
+  { id: 'new', label: 'New', icon: 'sparkle' },
+  { id: 'top', label: 'Top', icon: 'top' },
 ];
 const RANGES = [
   { id: 'day', label: 'Today' },
@@ -13,7 +15,7 @@ const RANGES = [
 export function SortBar({ sort, range, onChange }) {
   return (
     <div className="sortbar">
-      <div className="segmented" role="tablist" aria-label="Sort posts">
+      <div className="sort-tabs" role="tablist" aria-label="Sort posts">
         {SORTS.map((s) => (
           <button
             key={s.id}
@@ -23,7 +25,7 @@ export function SortBar({ sort, range, onChange }) {
             className={sort === s.id ? 'is-active' : ''}
             onClick={() => onChange({ sort: s.id, t: range })}
           >
-            {s.label}
+            <Icon name={s.icon} size={18} /> {s.label}
           </button>
         ))}
       </div>

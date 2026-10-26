@@ -9,15 +9,13 @@ export function GhostToggle({ on, onChange }) {
       role="switch"
       aria-checked={on}
       className={`ghost-toggle ${on ? 'is-on' : ''}`}
+      title={on ? 'Shows as Anonymous — no handle, no karma' : 'Turn on to hide your handle'}
       onClick={() => onChange(!on)}
     >
       <span className="ghost-track" aria-hidden="true">
         <span className="ghost-knob">{on ? '👻' : ''}</span>
       </span>
-      <span className="ghost-text">
-        <strong>{on ? 'Ghost mode on' : 'Ghost mode off'}</strong>
-        <span>{on ? 'Shows as Anonymous. No handle, no karma.' : `Shows as ${me?.handle}`}</span>
-      </span>
+      <span className="ghost-text">{on ? 'Posting anonymously' : `Post as ${me?.handle}`}</span>
     </button>
   );
 }

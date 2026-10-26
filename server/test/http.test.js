@@ -63,3 +63,18 @@ test('security headers are set', async () => {
   assert.ok(res.headers['content-security-policy']);
   assert.equal(res.headers['x-powered-by'], undefined);
 });
+
+test('in development any localhost port passes the origin check; other sites do not', async () => {
+  const { checkOrigin } = await import('../src/middleware/origin.js');
+  const run = (origin) => {
+    let status = 200;
+    const req = { method: 'POST', get: (h) => (h === 'origin' ? origin : 'localhost:4000') };
+    const res = { status: (s) => ((status = s), { json: () => {} }) };
+    checkOrigin(req, res, () => {});
+    return status;
+  };
+  assert.equal(run('http://localhost:5175'), 200);
+  assert.equal(run('http://127.0.0.1:5173'), 200);
+  assert.equal(run('https://evil.example'), 403);
+  assert.equal(run('http://localhost.evil.example'), 403);
+});

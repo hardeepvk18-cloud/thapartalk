@@ -1,0 +1,20 @@
+# ThaparTalk: posts aimed at 1st & 2nd years (campus life, not placements).
+# Student-voice Hinglish, same as the real set. Load with:
+#   npm run schedule -- content-freshers15.txt
+# Dates are placeholders — shift them to your launch days, or add --past=now to post straight away.
+
+# ---------- Mon 27 Oct (1st/2nd year day 1) ----------
+2026-10-27 08:45 | ghost | academics | 1st year: ESTs aa rahe, Physics (UPH) aur Maths (UMA) kaise prepare kar rahe ho? | PYQs kahan milte hain? Seniors koi tips do, pehle end sems hain.
+2026-10-27 09:30 | ghost | discussion | Branch change ke liye 1st year CGPA realistically kitni chahiye? | COE/CSE ke liye kitne pe ho jaata hai? Jinhone kiya hai please batao.
+2026-10-27 10:30 | ghost | query | 2nd year mein bhi societies/clubs join kar sakte hain kya? | 1st year mein miss kar diya — ab bhi chance milta hai ya late ho gaya? Kaunse clubs 2nd years ko lete hain?
+2026-10-27 11:30 | ghost | confessions | Pehli baar ghar se itna door, thoda homesick lag raha hai | Normal hai na? Pehle mahine aap logon ne kaise adjust kiya?
+2026-10-27 12:30 | ghost | hostel-life | 1st year hostel: roommate ke saath adjust karne ke tips? | Kya karein, kya avoid karein — seniors bata do.
+2026-10-27 14:00 | ghost | academics | C (UCS/UTA) start se hi confusing lag raha hai | Practice kahan se karein — CodeChef, HackerRank ya kuch aur?
+2026-10-27 15:30 | ghost | memes | 1st year: "main toh topper banunga" week 1 vs pehle MST ke baad | Relatable?
+2026-10-27 17:00 | ghost | events | Pehla Saturnalia aa raha hai — kitna hype karein? | 1st years kya expect karein? Seniors apni best fest memory batao.
+# ---------- Tue 28 Oct (1st/2nd year day 2) ----------
+2026-10-28 09:00 | ghost | query | 1st year mein campus ke andar cycle lena worth hai? | Saste kahan milti hai, aur classes ke liye kitni zaroori hai?
+2026-10-28 10:15 | ghost | academics | 2nd year: DSA kab aur kaise start karein? | 3rd sem ke saath grind shuru karni hai — ek simple roadmap do.
+2026-10-28 11:30 | ghost | discussion | Minor degree ya extra certifications — 2nd year se sochein? | Ya pehle sirf CGPA aur basics pe focus karein?
+2026-10-28 14:15 | ghost | query | Library aur best study spots campus mein kaunse hain? | Exam time pe quiet jagah kahan milti hai?
+2026-10-28 15:45 | ghost | discussion | 1st-2nd year se hi projects banayein ya pehle basics strong karein? | Seniors, aapne kab se start kiya tha?

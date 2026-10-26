@@ -121,3 +121,89 @@ export async function sharePost(post, space, appName) {
   }
   return 'downloaded';
 }
+
+async function deliver(blob, filename, text) {
+  const file = new File([blob], filename, { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], text });
+      return 'shared';
+    } catch (e) {
+      if (e.name === 'AbortError') return 'cancelled';
+    }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  return 'downloaded';
+}
+
+/** The weekly recap as a story-sized image: the thing people post on Instagram on Sunday night. */
+export async function shareWrapped(w, appName) {
+  const W = 1080;
+  const H = 1920;
+  const pad = 90;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  await document.fonts?.ready;
+  const display = '"Bricolage Grotesque Variable", system-ui, sans-serif';
+  const body = '"Instrument Sans Variable", system-ui, sans-serif';
+
+  ctx.fillStyle = '#141832';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = '#FFB547';
+  ctx.font = `700 40px ${body}`;
+  ctx.fillText(`${appName} · this week`, pad, 150);
+  ctx.fillStyle = '#ECE9F7';
+  ctx.font = `800 110px ${display}`;
+  ctx.fillText('Campus', pad, 290);
+  ctx.fillText('Wrapped', pad, 400);
+
+  ctx.fillStyle = '#A7A9C9';
+  ctx.font = `500 42px ${body}`;
+  ctx.fillText(`${w.numbers.posts} posts  ·  ${w.numbers.comments} comments  ·  ${w.numbers.newMembers} new members`, pad, 490);
+
+  let y = 600;
+  const section = (label, title, sub) => {
+    if (!title) return;
+    ctx.fillStyle = '#FFB547';
+    ctx.font = `700 34px ${body}`;
+    ctx.fillText(label, pad, y);
+    y += 64;
+    ctx.fillStyle = '#ECE9F7';
+    ctx.font = `700 54px ${display}`;
+    for (const line of wrap(ctx, title, W - pad * 2, 3)) {
+      ctx.fillText(line, pad, y);
+      y += 66;
+    }
+    if (sub) {
+      ctx.fillStyle = '#A7A9C9';
+      ctx.font = `500 36px ${body}`;
+      ctx.fillText(sub, pad, y + 4);
+      y += 50;
+    }
+    y += 56;
+  };
+
+  if (w.topPost) section('TOP POST', w.topPost.title, `▲ ${w.topPost.score} upvotes`);
+  if (w.mostDiscussed) section('MOST DEBATED', w.mostDiscussed.title, `${w.mostDiscussed.commentCount} comments`);
+  if (w.topQuestion) {
+    const q = w.topQuestion;
+    const win = q.options.reduce((a, b) => (b.votes > a.votes ? b : a));
+    const pct = q.totalVotes ? Math.round((win.votes / q.totalVotes) * 100) : 0;
+    section('CAMPUS SAID', q.question, `“${win.text}” — ${pct}% of ${q.totalVotes} votes`);
+  }
+  if (w.hostels?.length) section('HOSTEL OF THE WEEK', `🏆 ${w.hostels[0].hostel}`, `${w.hostels[0].points} points`);
+
+  ctx.fillStyle = '#A7A9C9';
+  ctx.font = `500 38px ${body}`;
+  ctx.fillText(`Join with your college email at ${location.host}`, pad, H - 110);
+
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  return deliver(blob, `${appName.toLowerCase()}-wrapped.png`, `This week on ${appName}: ${location.origin}/wrapped`);
+}

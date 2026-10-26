@@ -12,6 +12,7 @@ import { sendOtpEmail } from '../lib/mailer.js';
 import { HttpError } from '../lib/http.js';
 import { serializeMe } from '../lib/serialize.js';
 import { rateLimit } from '../middleware/rateLimit.js';
+import { cleanRef } from '../lib/analytics.js';
 
 const router = Router();
 
@@ -45,7 +46,7 @@ router.post(
   },
 );
 
-async function createUser(emailHash, isAdmin) {
+async function createUser(emailHash, isAdmin, ref) {
   const isOG = (await User.estimatedDocumentCount()) < config.ogBadgeLimit;
   for (let attempt = 0; attempt < 6; attempt++) {
     try {
@@ -55,6 +56,7 @@ async function createUser(emailHash, isAdmin) {
         avatarSeed: generateAvatarSeed(),
         isOG,
         role: isAdmin ? 'admin' : 'user',
+        signupRef: cleanRef(ref) || undefined,
       });
     } catch (err) {
       // Generated handle collided — try another one. Any other duplicate is a real error.
@@ -68,8 +70,8 @@ router.post(
   '/verify-otp',
   rateLimit({ name: 'verify-ip', windowMs: 15 * 60 * 1000, max: 30, key: (req) => req.ip }),
   async (req, res) => {
-    const { email, code } = z
-      .object({ email: emailSchema, code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code') })
+    const { email, code, ref } = z
+      .object({ email: emailSchema, code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code'), ref: z.string().max(60).optional() })
       .parse(req.body);
     if (!isAllowedEmail(email)) throw new HttpError(400, `Use your @${config.allowedDomain} email`);
 
@@ -90,7 +92,7 @@ router.post(
 
     const isAdmin = config.adminEmails.includes(normalizeEmail(email));
     let user = await User.findOne({ emailHash });
-    if (!user) user = await createUser(emailHash, isAdmin);
+    if (!user) user = await createUser(emailHash, isAdmin, ref);
     else if (isAdmin && user.role !== 'admin') {
       user.role = 'admin';
       await user.save();

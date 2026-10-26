@@ -1,4 +1,5 @@
 import { KARMA_TIERS } from '../constants.js';
+import { currentStreak, istDay } from './campus.js';
 
 // Every API response goes through these functions. They whitelist fields, so a new field added
 // to a model never leaks by accident — in particular, author ids and emailHash never leave the server.
@@ -7,6 +8,7 @@ export function badgesFor(user) {
   const badges = [];
   if (user.role === 'admin' || user.role === 'mod') badges.push('Mod');
   if (user.isOG) badges.push('OG');
+  if (currentStreak({ count: user.streakCount, day: user.streakDay }, istDay()) >= 7) badges.push('On fire');
   badges.push(KARMA_TIERS.find((t) => (user.karma || 0) >= t.min).name);
   return badges;
 }
@@ -29,6 +31,7 @@ export function serializeMe(user, extra = {}) {
     branch: user.branch || '',
     bannedUntil: user.bannedUntil && user.bannedUntil > new Date() ? user.bannedUntil : null,
     canChangeHandle: canChangeHandle(user),
+    streak: currentStreak({ count: user.streakCount, day: user.streakDay }, istDay()),
     createdAt: user.createdAt,
     ...extra,
   };
@@ -42,7 +45,7 @@ export function canChangeHandle(user) {
 
 const sameId = (a, b) => !!a && !!b && String(a._id ?? a) === String(b._id ?? b);
 
-export function serializePost(post, { viewer, myVote = 0, myPollVote = null } = {}) {
+export function serializePost(post, { viewer, myVote = 0, myPollVote = null, saved = false } = {}) {
   const isMine = sameId(post.author, viewer);
   const hidden = post.status === 'removed' || post.status === 'deleted';
   const base = {
@@ -56,6 +59,10 @@ export function serializePost(post, { viewer, myVote = 0, myPollVote = null } = 
     myVote,
     isMine,
     isGhost: !!post.isGhost,
+    pinned: !!post.pinned,
+    saved,
+    editedAt: post.editedAt || null,
+    holdReason: post.status === 'held' && isMine ? post.holdReason || 'flags' : null,
   };
   if (hidden) {
     return { ...base, type: 'text', title: post.status === 'deleted' ? '[deleted by author]' : '[removed by moderators]', body: '', imageUrls: [], link: null, poll: null, author: null };
@@ -99,5 +106,6 @@ export function serializeComment(comment, { viewer, post, myVote = 0 } = {}) {
     isOP: !hidden && isOP && (!post?.isGhost || !!comment.isGhost),
     author: hidden || comment.isGhost ? null : publicAuthor(comment.author),
     createdAt: comment.createdAt,
+    editedAt: comment.editedAt || null,
   };
 }

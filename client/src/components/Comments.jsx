@@ -34,6 +34,7 @@ const countDescendants = (node) => node.children.reduce((s, c) => s + 1 + countD
 export function CommentComposer({ postId, parentId = null, onPosted, onCancel, autoFocus = false, placeholder }) {
   const [body, setBody] = useState('');
   const [ghost, setGhost] = useState(false);
+  const [open, setOpen] = useState(!!parentId);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -54,25 +55,28 @@ export function CommentComposer({ postId, parentId = null, onPosted, onCancel, a
   }
 
   return (
-    <form className={`composer ${ghost ? 'is-ghost' : ''}`} onSubmit={submit}>
+    <form className={`composer ${ghost ? 'is-ghost' : ''} ${open ? 'is-open' : ''}`} onSubmit={submit} onFocus={() => setOpen(true)}>
       <label className="sr-only" htmlFor={`reply-${parentId || 'root'}`}>Your comment</label>
       <textarea
         id={`reply-${parentId || 'root'}`}
         value={body}
         onChange={(e) => setBody(e.target.value)}
-        placeholder={placeholder || 'Add a comment'}
-        rows={parentId ? 3 : 4}
+        placeholder={placeholder || 'Join the conversation'}
+        rows={open ? 4 : 1}
         maxLength={5000}
         autoFocus={autoFocus}
       />
       <AutomodNotice error={error} />
-      <div className="composer-foot">
+      {open && <div className="composer-foot">
         <GhostToggle on={ghost} onChange={setGhost} />
         <div className="row-end">
           {onCancel && <button type="button" className="btn btn-quiet" onClick={onCancel}>Cancel</button>}
+          {!onCancel && !body && (
+            <button type="button" className="btn btn-quiet" onClick={() => setOpen(false)}>Cancel</button>
+          )}
           <button className="btn btn-primary" disabled={busy || !body.trim()}>{parentId ? 'Reply' : 'Comment'}</button>
         </div>
-      </div>
+      </div>}
     </form>
   );
 }
@@ -83,6 +87,7 @@ export function CommentNode({ node, post, depth = 0, highlightId, onAdd, onChang
   const { me } = useSession();
   const [collapsed, setCollapsed] = useState(false);
   const [replying, setReplying] = useState(false);
+  const [editing, setEditing] = useState(false);
   const hidden = node.status === 'removed' || node.status === 'deleted';
   const descendants = countDescendants(node);
 
@@ -100,19 +105,31 @@ export function CommentNode({ node, post, depth = 0, highlightId, onAdd, onChang
           {hidden ? <span className="author author-ghost">—</span> : <AuthorTag author={node.author} ghost={node.isGhost} size={20} />}
           {node.isOP && <span className="badge badge-op">OP</span>}
           <time dateTime={node.createdAt}>{timeAgo(node.createdAt)}</time>
+          {node.editedAt && !hidden && <span className="muted">(edited)</span>}
           {node.status === 'held' && <span className="tag tag-warn">Hidden while mods review</span>}
           {collapsed && descendants > 0 && <span className="muted">+{descendants} {descendants === 1 ? 'reply' : 'replies'}</span>}
         </header>
 
         {!collapsed && (
           <>
-            <div className="comment-body">
-              {hidden ? (
-                <em className="muted">{node.status === 'deleted' ? 'Deleted by the author' : `Removed under Rule ${node.removedRule}`}</em>
-              ) : (
-                <RichText text={node.body} />
-              )}
-            </div>
+            {editing ? (
+              <EditComment
+                node={node}
+                onCancel={() => setEditing(false)}
+                onSaved={(patch) => {
+                  onChange(node.id, patch);
+                  setEditing(false);
+                }}
+              />
+            ) : (
+              <div className="comment-body">
+                {hidden ? (
+                  <em className="muted">{node.status === 'deleted' ? 'Deleted by the author' : `Removed under Rule ${node.removedRule}`}</em>
+                ) : (
+                  <RichText text={node.body} />
+                )}
+              </div>
+            )}
             <div className="comment-actions">
               {!hidden && <VoteControl targetType="comment" item={node} size={16} />}
               {!hidden && post.status === 'live' && me && node.status === 'live' && (
@@ -120,7 +137,7 @@ export function CommentNode({ node, post, depth = 0, highlightId, onAdd, onChang
                   Reply
                 </button>
               )}
-              <ContentMenu targetType="comment" item={node} onChange={(patch) => onChange(node.id, patch)} />
+              <ContentMenu targetType="comment" item={node} onEdit={() => setEditing(true)} onChange={(patch) => onChange(node.id, patch)} />
             </div>
             {replying && (
               <CommentComposer
@@ -152,5 +169,36 @@ export function CommentNode({ node, post, depth = 0, highlightId, onAdd, onChang
           </ul>
         ))}
     </li>
+  );
+}
+
+function EditComment({ node, onCancel, onSaved }) {
+  const [body, setBody] = useState(node.body);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function save(e) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await api(`/comments/${node.id}`, { method: 'PATCH', body: { body } });
+      onSaved({ body: res.body, editedAt: res.editedAt });
+    } catch (err) {
+      setError(err);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="edit-box" onSubmit={save}>
+      <label className="sr-only" htmlFor={`edit-c-${node.id}`}>Edit comment</label>
+      <textarea id={`edit-c-${node.id}`} value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={5000} autoFocus />
+      <AutomodNotice error={error} />
+      <div className="row-end">
+        <button type="button" className="btn btn-quiet" onClick={onCancel}>Cancel</button>
+        <button className="btn btn-primary" disabled={busy || !body.trim()}>Save</button>
+      </div>
+    </form>
   );
 }

@@ -42,6 +42,19 @@ export const config = {
   flagThreshold: Number(env.FLAG_THRESHOLD || 5),
   ghostPostsPerDay: Number(env.GHOST_POSTS_PER_DAY || 3),
   ogBadgeLimit: Number(env.OG_BADGE_LIMIT || 500),
+
+  // Shown on the Privacy, Terms and Grievance pages. Set both before launch.
+  contactEmail: env.CONTACT_EMAIL || '',
+  // How long a snap stays up. 72 while the campus is still finding the app; set SNAP_HOURS=24 once it's busy.
+  snapHours: Math.min(168, Math.max(1, Number(env.SNAP_HOURS) || 72)),
+  grievanceOfficer: env.GRIEVANCE_OFFICER || '',
+
+  // Web push. Generate once with `npm run vapid` and keep them: changing keys drops every subscription.
+  vapid: {
+    publicKey: env.VAPID_PUBLIC_KEY || '',
+    privateKey: env.VAPID_PRIVATE_KEY || '',
+    subject: env.VAPID_SUBJECT || 'mailto:admin@example.com',
+  },
   canteenStatusTtlMs: 2 * 60 * 60 * 1000,
 
   // TIET roll numbers are 9 digits starting with 1 (e.g. 102203456). Override if the format changes.

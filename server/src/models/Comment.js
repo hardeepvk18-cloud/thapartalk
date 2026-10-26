@@ -18,6 +18,7 @@ const commentSchema = new mongoose.Schema(
 
     status: { type: String, enum: ['live', 'held', 'removed', 'deleted'], default: 'live' },
     removedRule: Number,
+    editedAt: Date,
   },
   { timestamps: true },
 );

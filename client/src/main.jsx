@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { SessionProvider } from './session.jsx';
 import { ToastProvider } from './components/Toast.jsx';
+import { InAppBanner } from './components/InAppBanner.jsx';
 import App from './App.jsx';
 import { initTheme } from './components/Theme.jsx';
 import { trackVisit } from './ref.js';
@@ -19,6 +20,7 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <SessionProvider>
         <ToastProvider>
+          <InAppBanner />
           <App />
         </ToastProvider>
       </SessionProvider>

@@ -41,7 +41,7 @@
   --snap-grad: linear-gradient(135deg, #ff922b 0%, #f06595 50%, #845ef7 100%);
 
   --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-brand: 'Bricolage Grotesque', 'Bricolage Grotesque Variable', var(--font);
+  --font-brand: 'Bricolage Grotesque Variable', var(--font);
 
   --r-s: 8px;
   --r-m: 16px;
@@ -1241,3 +1241,13 @@ a.voice-banner-title:hover { text-decoration: underline; }
 .snap-empty-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px dashed var(--line-strong); background: var(--panel); border-radius: var(--r-m); padding: 11px 14px; color: var(--ink-soft); font-size: 0.85rem; cursor: pointer; }
 .snap-empty-row:hover { background: var(--hover); }
 .snap-empty-add { display: inline-flex; align-items: center; gap: 4px; color: var(--snap); font-weight: 700; flex: none; }
+
+/* ---------- In-app browser nudge (WhatsApp/Instagram → open in real browser to stay logged in) ---------- */
+.inapp-banner { position: sticky; top: 0; z-index: 90; display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--up); color: #fff; }
+.inapp-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.inapp-text strong { font-size: 0.86rem; }
+.inapp-text span { font-size: 0.76rem; opacity: 0.95; line-height: 1.4; }
+.inapp-actions { flex: none; display: flex; align-items: center; gap: 6px; }
+.inapp-banner .btn { background: #fff; color: var(--up); border: 0; font-weight: 700; }
+.inapp-close { background: transparent; border: 0; color: #fff; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-pill); cursor: pointer; flex: none; }
+.inapp-close:hover { background: rgba(255, 255, 255, 0.2); }

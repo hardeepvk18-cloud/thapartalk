@@ -41,7 +41,7 @@
   --snap-grad: linear-gradient(135deg, #ff922b 0%, #f06595 50%, #845ef7 100%);
 
   --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-brand: 'Bricolage Grotesque Variable', var(--font);
+  --font-brand: 'Bricolage Grotesque', 'Bricolage Grotesque Variable', var(--font);
 
   --r-s: 8px;
   --r-m: 16px;
@@ -271,7 +271,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--up); width: 18
 .rail-foot a { color: var(--ink-faint); }
 
 .panel { padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 0; border-radius: var(--r-m); flex: none; }
-.panel-title { font-size: 0.95rem; font-weight: 700; }
+.panel-title { font-family: var(--font-brand); font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; }
 .panel-title a { text-decoration: none; }
 .panel-link { font-size: 0.82rem; color: var(--link); font-weight: 600; text-decoration: none; }
 .panel .muted { font-size: 0.85rem; }
@@ -386,9 +386,9 @@ a.author:hover { color: var(--link); }
 .avatar { display: inline-grid; place-items: center; border-radius: 50%; flex: none; line-height: 1; }
 .avatar-ghost { background: var(--ghost-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ghost) 40%, transparent); }
 
-.post-title { font-size: 1.125rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.post-title { font-family: var(--font-brand); font-size: 1.15rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.012em; overflow-wrap: anywhere; }
 .post-title a { text-decoration: none; }
-.is-full .post-title { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+.is-full .post-title { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.022em; margin-top: 4px; }
 .post-flair { display: flex; }
 
 .flair {

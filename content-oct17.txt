@@ -1,4 +1,4 @@
-# ThaparTalk content batch: 74 posts across all 12 flairs, 17 Oct 8 pm to 19 Oct 8 pm (IST).
+# CampusTalk content batch: 74 posts across all 12 flairs, 17 Oct 8 pm to 19 Oct 8 pm (IST).
 # Load with:  npm run schedule -- content-oct17.txt
 # Lines whose time has already passed are skipped (add --past=now to post them right away).
 

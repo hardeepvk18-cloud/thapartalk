@@ -51,7 +51,7 @@ self.addEventListener('push', (event) => {
     data = { body: event.data?.text() };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || 'ThaparTalk', {
+    self.registration.showNotification(data.title || 'CampusTalk', {
       body: data.body || '',
       icon: '/icon.svg',
       badge: '/icon.svg',

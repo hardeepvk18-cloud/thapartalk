@@ -1,4 +1,4 @@
-# ThaparTalk: 30 posts drawn from real r/ThaparUniversity topics (Oct 2026).
+# CampusTalk: 30 posts drawn from real r/ThaparUniversity topics (Oct 2026).
 # Student-voice Hinglish on purpose, so it reads like real students, not the platform.
 # Load with:  npm run schedule -- content-real30.txt
 

@@ -1,4 +1,4 @@
-# ThaparTalk: posts aimed at 1st & 2nd years (campus life, not placements).
+# CampusTalk: posts aimed at 1st & 2nd years (campus life, not placements).
 # Student-voice Hinglish, same as the real set. Load with:
 #   npm run schedule -- content-freshers15.txt
 # Dates are placeholders — shift them to your launch days, or add --past=now to post straight away.

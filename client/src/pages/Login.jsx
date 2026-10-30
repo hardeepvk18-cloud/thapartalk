@@ -71,6 +71,15 @@ export default function Login() {
           student — no one here, moderators included, ever sees it.
         </p>
 
+        <div className="login-anon">
+          <strong>You’re anonymous here.</strong> Other students only ever see your handle — never your real name or email.
+          Post in <em>Ghost mode</em> and even moderators can’t tell it’s you. Your account is linked to a hashed college
+          email only so bans work; it’s never shown to anyone. The one exception: for serious violations — threats,
+          harassment, sharing someone’s private info, or illegal content — an admin can reveal a ghost author, with a
+          written reason, and it’s recorded in the public mod log. Anonymous here means anonymous to other people, not a
+          free pass to harm someone.
+        </div>
+
         {stats?.ogLeft > 0 && (
           <p className="og-countdown">
             <span className="badge badge-og">OG</span>
@@ -134,11 +143,22 @@ export default function Login() {
         )}
 
         <ul className="login-points">
-          <li><strong>Anonymous to everyone.</strong> No one sees your name or email — not even moderators.</li>
+          <li><strong>Anonymous to everyone.</strong> No one sees your name or email — not even moderators. An admin can unmask a ghost author only for serious violations, with a logged reason.</li>
           <li><strong>Not lawless.</strong> Every account is tied to one college email, so rule-breakers get banned for real.</li>
           <li><strong>Moderated in public.</strong> Students moderate, and every removal names the rule it broke.</li>
           <li><strong>Made for campus life.</strong> Placements, academics, hostel life and campus events.</li>
         </ul>
+
+        <div className="login-features">
+          <h2 className="login-features-title">What’s inside</h2>
+          <ul>
+            <li><span aria-hidden="true">🗣️</span><div><strong>Anonymous discussions</strong>Placements, academics, hostel life, confessions, memes — post as a handle or as nobody at all.</div></li>
+            <li><span aria-hidden="true">💘</span><div><strong>Thapar Pact</strong>Answer 20 questions and get matched with your most compatible people on campus. New round every month.</div></li>
+            <li><span aria-hidden="true">📣</span><div><strong>ThaparVoice</strong>Sign and start petitions that actually reach the administration, with a verified signature report.</div></li>
+            <li><span aria-hidden="true">📸</span><div><strong>Campus Snaps</strong>Story-style photos of what’s happening on campus right now — gone in a day.</div></li>
+          </ul>
+        </div>
+
         <LegalLinks />
       </section>
 

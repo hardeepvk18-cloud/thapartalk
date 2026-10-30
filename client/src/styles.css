@@ -1101,3 +1101,68 @@ a.voice-banner-title:hover { text-decoration: underline; }
 .install-close svg { width: 16px; height: 16px; }
 @media (min-width: 900px) { .install-bar { bottom: 16px; } }
 
+
+/* Permanent "Install app" sidebar item — matches nav-list links */
+.nav-list button.nav-install {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 16px;
+  border: 0; background: none; border-radius: var(--r-s); cursor: pointer;
+  color: var(--ink-soft); font-size: 0.875rem; font-family: inherit; text-align: left;
+}
+.nav-list button.nav-install:hover { background: var(--hover); color: var(--ink); }
+.nav-list button.nav-install svg { width: 20px; height: 20px; flex: none; }
+
+/* Anonymity disclaimer on the login page */
+.login-anon {
+  margin: 14px 0 4px; padding: 12px 14px; border-radius: var(--r-s);
+  background: var(--ghost-soft); border: 1px solid color-mix(in srgb, var(--ghost) 35%, transparent);
+  font-size: 0.85rem; line-height: 1.5; color: var(--ink-soft);
+}
+.login-anon strong { color: var(--ink); }
+
+/* Prominent disclaimer on the Campus Snaps page */
+.snap-disclaimer {
+  margin: 14px 0; padding: 12px 14px; border-radius: var(--r-s);
+  background: var(--snap-soft); border: 1px solid color-mix(in srgb, var(--snap) 35%, transparent);
+  font-size: 0.85rem; line-height: 1.5; color: var(--ink-soft);
+}
+.snap-disclaimer strong { color: var(--ink); }
+
+/* "What's inside" features on the login page */
+.login-features { margin: 18px 0 4px; }
+.login-features-title { font-size: 0.95rem; font-weight: 700; margin: 0 0 10px; color: var(--ink); }
+.login-features ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.login-features li { display: flex; gap: 12px; align-items: flex-start; }
+.login-features li > span { font-size: 1.3rem; line-height: 1.2; flex: none; width: 28px; text-align: center; }
+.login-features li > div { font-size: 0.86rem; color: var(--ink-soft); line-height: 1.45; }
+.login-features li strong { display: block; color: var(--ink); font-size: 0.9rem; margin-bottom: 1px; }
+
+/* ---- Login right column: a sharp product shot + colour-coded feature list ---- */
+.login-showcase { display: flex; flex-direction: column; gap: 26px; }
+@media (max-width: 899px) { .login-showcase { margin-top: 8px; } }
+
+.showcase-frame {
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
+  box-shadow: 0 24px 60px -28px rgba(16, 24, 28, 0.35);
+}
+:root[data-theme='dark'] .showcase-frame { box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.6); }
+.showcase-bar {
+  display: flex; align-items: center; gap: 8px; padding: 13px 16px; border-bottom: 1px solid var(--line);
+  font-family: var(--font-brand); font-weight: 800; font-size: 0.95rem;
+}
+.showcase-bar svg path { fill: var(--up); }
+.showcase-live {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font); font-weight: 600; font-size: 0.72rem; color: var(--ink-faint);
+}
+.showcase-feed { display: flex; flex-direction: column; }
+.showcase-post { display: grid; grid-template-columns: auto 1fr; gap: 14px; padding: 15px 16px; align-items: start; }
+.showcase-post + .showcase-post { border-top: 1px solid var(--line); }
+.showcase-up { display: inline-flex; flex-direction: column; align-items: center; color: var(--up); font-size: 0.68rem; font-weight: 600; line-height: 1.1; }
+.showcase-up b { font-size: 0.92rem; }
+.showcase-space { display: block; font-size: 0.72rem; color: var(--ink-faint); font-weight: 600; margin-bottom: 4px; }
+.showcase-title { font-weight: 600; font-size: 0.98rem; line-height: 1.3; }
+
+.showcase-features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.showcase-features li { padding-left: 14px; border-left: 2px solid var(--c, var(--line)); }
+.showcase-features strong { display: block; color: var(--ink); font-size: 0.95rem; margin-bottom: 3px; }
+.showcase-features span { display: block; font-size: 0.86rem; color: var(--ink-soft); line-height: 1.5; max-width: 42ch; }

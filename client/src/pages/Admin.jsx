@@ -56,6 +56,7 @@ export default function Admin() {
       </p>
 
       <StatsPanel />
+      <AnnouncePanel />
       <PactPanel />
       <PushSchedulePanel />
       <Composer identities={identities} onDone={loadQueue} />
@@ -352,6 +353,54 @@ function PactPanel() {
             </li>
           ))}
         </ol>
+      )}
+    </section>
+  );
+}
+
+/** Admin broadcast: send one message to everyone as an in-app notification + phone push. */
+function AnnouncePanel() {
+  const toast = useToast();
+  const [text, setText] = useState('');
+  const [link, setLink] = useState('');
+  const [arming, setArming] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function send() {
+    setBusy(true);
+    try {
+      const r = await api('/admin/announce', { method: 'POST', body: { text: text.trim(), link: link.trim() || undefined } });
+      toast(`Sent to ${r.inApp} people${r.pushEnabled ? ` · ${r.pushSent} phone pushes` : ' (push off)'}`);
+      setText(''); setLink(''); setArming(false);
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card admin-announce">
+      <h2 className="panel-title">Announcement to everyone</h2>
+      <p className="muted">Goes to every student as a notification (and a phone push if they turned it on). Use it for real updates — results out, event live, deadline — not spam.</p>
+      <label className="field">
+        <span>Message</span>
+        <textarea value={text} onChange={(e) => { setText(e.target.value); setArming(false); }} rows={2} maxLength={280} placeholder="e.g. Thapar Pact results are out — check your matches!" />
+      </label>
+      <label className="field">
+        <span>Link (optional — where it opens)</span>
+        <input value={link} onChange={(e) => setLink(e.target.value)} maxLength={200} placeholder="/pact" />
+      </label>
+      {arming ? (
+        <div className="row-end">
+          <span className="muted">This goes to everyone right now.</span>
+          <button type="button" className="btn btn-quiet" onClick={() => setArming(false)}>Cancel</button>
+          <button type="button" className="btn btn-primary" onClick={send} disabled={busy}>{busy ? 'Sending…' : 'Yes, send to all'}</button>
+        </div>
+      ) : (
+        <div className="row-end">
+          <button type="button" className="btn btn-primary" onClick={() => setArming(true)} disabled={!text.trim()}>Send to everyone</button>
+        </div>
       )}
     </section>
   );

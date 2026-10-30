@@ -9,7 +9,7 @@ export async function notify(userId, { type, text, link }) {
   try {
     await Notification.create({ user: userId, type, text, link });
     if (PUSH_CATEGORY[type]) {
-      pushToUsers([userId], { title: 'ThaparTalk', body: text, url: link, tag: link }, PUSH_CATEGORY[type]).catch((err) =>
+      pushToUsers([userId], { title: 'CampusTalk', body: text, url: link, tag: link }, PUSH_CATEGORY[type]).catch((err) =>
         console.error('push failed', err.message),
       );
     }

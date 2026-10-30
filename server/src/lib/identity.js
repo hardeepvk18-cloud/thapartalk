@@ -71,4 +71,4 @@ export function generateAvatarSeed() {
 export const HANDLE_REGEX = /^[A-Za-z][A-Za-z0-9_]{2,29}$/;
 
 // Words that would let a student pass as an official account.
-export const isReservedHandle = (handle) => /desk|admin|official|thapartalk|moderator/i.test(handle);
+export const isReservedHandle = (handle) => /desk|admin|official|campustalk|thapartalk|moderator/i.test(handle);

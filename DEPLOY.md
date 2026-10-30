@@ -1,4 +1,4 @@
-# ThaparTalk — Launch / Deploy Runbook
+# CampusTalk — Launch / Deploy Runbook
 
 The app is already production-ready: in production Express serves the built React app
 from the same origin, cookies are secure, and the server refuses to start without its
@@ -27,7 +27,7 @@ From the project folder on your Mac:
 cd ~/Downloads/thapartalk
 git init
 git add .
-git commit -m "ThaparTalk: ready for launch"
+git commit -m "CampusTalk: ready for launch"
 git branch -M main
 git remote add origin https://github.com/hardeepvk18-cloud/thapartalk.git
 git push -u origin main
@@ -64,7 +64,7 @@ git push -u origin main
    - `SMTP_PORT` = `587`
    - `SMTP_USER` = the login shown there (looks like `8xxxxx001@smtp-brevo.com`)
    - `SMTP_PASS` = the **SMTP key** (click "Generate a new SMTP key")
-   - `MAIL_FROM` = `ThaparTalk <your-verified-sender@email.com>`
+   - `MAIL_FROM` = `CampusTalk <your-verified-sender@email.com>`
 
 ---
 
@@ -99,7 +99,7 @@ Keep these somewhere safe. You'll paste them into Render next.
    | `SMTP_PORT` | `587` |
    | `SMTP_USER` | from step 3 |
    | `SMTP_PASS` | the Brevo SMTP key |
-   | `MAIL_FROM` | `ThaparTalk <your-verified-sender@email.com>` |
+   | `MAIL_FROM` | `CampusTalk <your-verified-sender@email.com>` |
    | `VAPID_PUBLIC_KEY` | from `npm run vapid` |
    | `VAPID_PRIVATE_KEY` | from `npm run vapid` |
    | `VAPID_SUBJECT` | `mailto:hsingh20_be24@thapar.edu` |

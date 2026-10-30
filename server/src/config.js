@@ -16,7 +16,7 @@ function secret(name, devFallback) {
 const list = (v) => (v || '').split(',').map((s) => s.trim()).filter(Boolean);
 
 export const config = {
-  appName: env.APP_NAME || 'ThaparTalk',
+  appName: env.APP_NAME || 'CampusTalk',
   isProd,
   isTest,
   port: Number(env.PORT || 4000),
@@ -36,7 +36,7 @@ export const config = {
     port: Number(env.SMTP_PORT || 587),
     user: env.SMTP_USER,
     pass: env.SMTP_PASS,
-    from: env.MAIL_FROM || `${env.APP_NAME || 'ThaparTalk'} <no-reply@example.com>`,
+    from: env.MAIL_FROM || `${env.APP_NAME || 'CampusTalk'} <no-reply@example.com>`,
   },
 
   flagThreshold: Number(env.FLAG_THRESHOLD || 5),

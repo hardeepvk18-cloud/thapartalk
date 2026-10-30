@@ -1,8 +1,8 @@
-# ThaparTalk launch batch: 48 posts, 4 per flair, 15-18 Oct. Paste into Admin → "Schedule many at once".
+# CampusTalk launch batch: 48 posts, 4 per flair, 15-18 Oct. Paste into Admin → "Schedule many at once".
 # Questions and polls only, no made-up events. Replace anything that isn't true on campus right now.
 
 # ---------- Thu 15 Oct ----------
-2026-10-15 08:30 | campus-desk | discussion | Welcome to ThaparTalk: what should this place be? | Only @thapar.edu people here, and you can post anonymously. Tell us what you want more of: placement info, hostel stuff, memes, petitions? Sab bolo, we'll build around it.
+2026-10-15 08:30 | campus-desk | discussion | Welcome to CampusTalk: what should this place be? | Only @thapar.edu people here, and you can post anonymously. Tell us what you want more of: placement info, hostel stuff, memes, petitions? Sab bolo, we'll build around it.
 2026-10-15 09:15 | ghost | academics | Attendance 75% se kam ho gaya toh actually kya hota hai? | Seniors batao, debar sach mein hota hai ya bas darate hai? Medical lagane ka process kya hai?
 2026-10-15 10:00 | ghost | hostel-life | Mess ka sabse best din kaunsa hai? | poll: Monday / Wednesday / Friday / Sunday / Koi nahi 💀
 2026-10-15 11:00 | placement-desk | placements | 3rd years: OA prep kahan se kar rahe ho? | Striver sheet, LeetCode, GFG, ya kuch aur? Apna plan likho, juniors ko bhi help hogi.

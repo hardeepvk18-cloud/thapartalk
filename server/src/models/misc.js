@@ -78,7 +78,7 @@ export const RevealLog = mongoose.model('RevealLog', revealLogSchema);
 const notificationSchema = new mongoose.Schema(
   {
     user: { type: ObjectId, ref: 'User', required: true },
-    type: { type: String, enum: ['reply', 'milestone', 'mod', 'petition', 'pact'], required: true },
+    type: { type: String, enum: ['reply', 'milestone', 'mod', 'petition', 'pact', 'announcement'], required: true },
     text: { type: String, required: true },
     link: String,
     read: { type: Boolean, default: false },

@@ -12,9 +12,11 @@ import { Post } from '../models/Post.js';
 import { PushSlot, PushSubscription } from '../models/Push.js';
 import { istDay, addDays } from '../lib/campus.js';
 import { SLOTS, slotTime, pickTopPost } from '../lib/pushSlots.js';
-import { pushEnabled } from '../lib/push.js';
+import { pushEnabled, pushToEveryone } from '../lib/push.js';
 import { DailyActive, Visit } from '../models/Analytics.js';
 import { Comment } from '../models/Comment.js';
+import { Notification } from '../models/misc.js';
+import { config } from '../config.js';
 import { Petition, Signature } from '../models/Petition.js';
 import { PactCycle, PactSubmission } from '../models/Pact.js';
 import { cycleIdFor, runPactNow } from '../lib/pact.js';
@@ -188,6 +190,26 @@ router.get('/stats', async (req, res) => {
     signups: byDay(signupsByDay),
     refs,
   });
+});
+
+// ---------- Broadcast announcement: in-app notification + phone push to everyone ----------
+
+router.post('/announce', async (req, res) => {
+  const { text, link } = z
+    .object({ text: z.string().trim().min(1).max(280), link: z.string().trim().max(200).optional() })
+    .parse(req.body);
+  const url = link || '/';
+  // Everyone who is onboarded, not a desk account, and not currently banned.
+  const users = await User.find(
+    { onboarded: true, desk: { $exists: false }, bannedUntil: { $not: { $gt: new Date() } } },
+    { _id: 1 },
+  ).lean();
+  const docs = users.map((u) => ({ user: u._id, type: 'announcement', text, link: url }));
+  for (let i = 0; i < docs.length; i += 1000) {
+    await Notification.insertMany(docs.slice(i, i + 1000), { ordered: false }).catch(() => {});
+  }
+  const push = await pushToEveryone({ title: config.appName, body: text, url, tag: 'announcement' }).catch(() => ({ sent: 0, failed: 0 }));
+  res.json({ ok: true, inApp: docs.length, pushSent: push.sent, pushEnabled: pushEnabled() });
 });
 
 // ---------- Daily phone notifications (1 pm and 9 pm) ----------

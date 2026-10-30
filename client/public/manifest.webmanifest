@@ -1,6 +1,6 @@
 {
-  "name": "ThaparTalk",
-  "short_name": "ThaparTalk",
+  "name": "CampusTalk",
+  "short_name": "CampusTalk",
   "description": "An anonymous, student-moderated space for Thapar students.",
   "start_url": "/",
   "display": "standalone",

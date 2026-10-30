@@ -240,7 +240,7 @@ test('bulk schedule: reports every bad line with its number', () => {
 });
 
 test('students cannot take handles that look official', () => {
-  for (const h of ['Campus_Desk', 'placementdesk', 'Admin_01', 'ThaparTalk_Official', 'TheModerator']) assert.ok(isReservedHandle(h), h);
+  for (const h of ['Campus_Desk', 'placementdesk', 'Admin_01', 'CampusTalk_Official', 'TheModerator']) assert.ok(isReservedHandle(h), h);
   for (const h of ['NightOwl_99', 'MidnightMaggi_21', 'TIET_Coder']) assert.ok(!isReservedHandle(h), h);
 });
 
@@ -268,7 +268,7 @@ test('petition report text is safe for built-in PDF fonts', () => {
 test('petition report renders a PDF', async () => {
   const doc = buildPetitionReport({
     petition: { title: 'Test petition', ask: 'Do the thing', body: '', verifyCode: 'ABCD1234' },
-    appName: 'ThaparTalk', total: 1000, firstAt: new Date(), lastAt: new Date(),
+    appName: 'CampusTalk', total: 1000, firstAt: new Date(), lastAt: new Date(),
     byYear: [{ label: '1st year', count: 1000 }], byHostel: [], comments: ['ok'], verifyUrl: 'http://x/petitions/verify/ABCD1234',
   });
   const chunks = [];
@@ -287,7 +287,7 @@ test('notification slots are 1 pm and 9 pm IST', () => {
 
 test('notification payload links to the post and prefers the custom headline', () => {
   const post = { _id: 'abc', title: 'Post title' };
-  assert.deepEqual(payloadFor(post, 'Custom'), { title: 'ThaparTalk', body: 'Custom', url: '/p/abc', tag: 'daily-abc' });
+  assert.deepEqual(payloadFor(post, 'Custom'), { title: 'CampusTalk', body: 'Custom', url: '/p/abc', tag: 'daily-abc' });
   assert.equal(payloadFor(post).body, 'Post title');
 });
 

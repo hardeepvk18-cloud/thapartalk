@@ -60,7 +60,7 @@ export function QotdCard() {
         <span className="muted">
           {answered ? `${q.totalVotes} ${q.totalVotes === 1 ? 'student' : 'students'} answered` : 'Answer to see what campus thinks'}
         </span>
-        {answered && <WhatsAppShare text={`Today's question on ThaparTalk: "${q.question}" — see what campus said: ${location.origin}`} label="Ask your group" />}
+        {answered && <WhatsAppShare text={`Today's question on CampusTalk: "${q.question}" — see what campus said: ${location.origin}`} label="Ask your group" />}
         {data.yesterday && (
           <button type="button" className="link-btn" onClick={() => setShowYesterday((v) => !v)}>
             {showYesterday ? 'Hide yesterday' : "Yesterday's result"}

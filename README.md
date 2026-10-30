@@ -1,4 +1,4 @@
-# ThaparTalk
+# CampusTalk
 
 An anonymous, student-moderated social platform for Thapar (TIET) students. Sign in with an `@thapar.edu` email, post under a handle or in ghost mode, and see every moderation decision in a public log.
 

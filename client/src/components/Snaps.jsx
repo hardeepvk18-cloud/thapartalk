@@ -181,9 +181,12 @@ export function SnapsPage() {
         </div>
       )}
 
-      <p className="hint snaps-rules">
-        Snaps are posted under your handle, never anonymously. Anyone in a photo can take it down with one tap. Up to 10 a day.
-      </p>
+      <div className="snap-disclaimer">
+        <strong>Read before you post a snap.</strong> Unlike posts, snaps are <em>not anonymous</em> — they go up under your
+        handle. Only post photos where everyone in them is okay with it: anyone in a snap can take it down
+        instantly by tapping “I’m in this photo.” Location data is stripped automatically, and every snap disappears on its
+        own after {lifeText(hours)}. No nudity, no targeting or embarrassing anyone, no screenshots of private chats.
+      </div>
 
       {viewing && (
         <SnapViewer

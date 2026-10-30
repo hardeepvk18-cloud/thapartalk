@@ -8,7 +8,7 @@ import { Icon } from './Icon.jsx';
 import { InviteCard, LeaderboardPanel, StreakChip } from './Campus.jsx';
 import { ThemeToggle } from './Theme.jsx';
 import { VoicePanel } from './Voice.jsx';
-import { InstallPrompt } from './Install.jsx';
+import { InstallPrompt, InstallLink } from './Install.jsx';
 
 export function Brand({ size = 26 }) {
   const { meta } = useSession();
@@ -113,7 +113,7 @@ function SearchBox() {
     >
       <Icon name="search" size={18} />
       <label className="sr-only" htmlFor="top-search">Search posts</label>
-      <input id="top-search" type="search" placeholder="Search ThaparTalk" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input id="top-search" type="search" placeholder="Search CampusTalk" value={q} onChange={(e) => setQ(e.target.value)} />
     </form>
   );
 }
@@ -140,6 +140,7 @@ function LeftRail() {
         <li><NavLink to="/notifications"><Icon name="bell" /> Notifications <UnreadDot /></NavLink></li>
         {isMod && <li><NavLink to="/mod"><Icon name="shield" /> Mod queue</NavLink></li>}
         {me.role === 'admin' && <li><NavLink to="/admin"><Icon name="plus" /> Post &amp; schedule</NavLink></li>}
+        <li><InstallLink /></li>
       </ul>
       <details className="rail-section" open>
         <summary className="rail-heading">Flairs <Icon name="chevron" size={16} /></summary>

@@ -30,7 +30,7 @@ function InstallSteps() {
     <ol className="push-steps">
       <li>Tap the <strong>Share</strong> button in Safari.</li>
       <li>Choose <strong>Add to Home Screen</strong>.</li>
-      <li>Open ThaparTalk from your home screen and turn notifications on there.</li>
+      <li>Open CampusTalk from your home screen and turn notifications on there.</li>
     </ol>
   );
 }

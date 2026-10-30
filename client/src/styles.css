@@ -1166,3 +1166,23 @@ a.voice-banner-title:hover { text-decoration: underline; }
 .showcase-features li { padding-left: 14px; border-left: 2px solid var(--c, var(--line)); }
 .showcase-features strong { display: block; color: var(--ink); font-size: 0.95rem; margin-bottom: 3px; }
 .showcase-features span { display: block; font-size: 0.86rem; color: var(--ink-soft); line-height: 1.5; max-width: 42ch; }
+
+/* ---------- Mobile slide-out menu (full nav, like the desktop left rail) ---------- */
+.drawer { position: fixed; inset: 0; z-index: 70; display: none; }
+.drawer.open { display: block; }
+.drawer-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.45); }
+.drawer-panel {
+  position: absolute; top: 0; left: 0; bottom: 0; width: min(300px, 84vw);
+  background: var(--card); border-right: 1px solid var(--line);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3); overflow-y: auto;
+  padding: 10px 4px calc(16px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch;
+}
+.drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 10px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.drawer .rail-left { display: flex; position: static; width: auto; height: auto; max-height: none; overflow: visible; top: auto; padding: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .drawer.open .drawer-panel { animation: drawer-in 0.18s ease-out; }
+  .drawer.open .drawer-backdrop { animation: fade-in 0.18s ease-out; }
+}
+@keyframes drawer-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (min-width: 1024px) { .drawer { display: none !important; } }

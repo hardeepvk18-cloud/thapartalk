@@ -32,6 +32,7 @@ const PATHS = {
   megaphone: 'M3 10v4h3l8 4V6l-8 4zM17 9a4 4 0 0 1 0 6M19.5 6.5a7.5 7.5 0 0 1 0 11',
   check: 'M5 12l5 5 9-10',
   download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+  menu: 'M4 7h16M4 12h16M4 17h16',
 };
 
 export function Icon({ name, size = 20, filled = false, label }) {

@@ -9,9 +9,29 @@ import { Space } from './models/Space.js';
 import { Canteen } from './models/Canteen.js';
 import { Petition } from './models/Petition.js';
 
-export async function connectDb(uri = config.mongoUri) {
+export async function connectDb(uri = config.mongoUri, { retries = 6 } = {}) {
   mongoose.set('strictQuery', true);
-  await mongoose.connect(uri);
+  const opts = {
+    // The shared M0 tier throttles when too many connections pile up (we also share it with other
+    // apps), which shows up as "tlsv1 alert internal error / ResetPool". A small pool keeps us well
+    // under its limit, and we retry the handshake a few times so one reset never crashes boot.
+    maxPoolSize: 8,
+    minPoolSize: 0,
+    serverSelectionTimeoutMS: 15000,
+    socketTimeoutMS: 45000,
+  };
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await mongoose.connect(uri, opts);
+      if (attempt > 1) console.log(`Mongo connected on attempt ${attempt}.`);
+      return;
+    } catch (err) {
+      if (attempt >= retries) throw err;
+      const wait = Math.min(2000 * attempt, 12000);
+      console.error(`Mongo connect failed (attempt ${attempt}/${retries}): ${err.message}. Retrying in ${wait}ms…`);
+      await new Promise((r) => { setTimeout(r, wait); });
+    }
+  }
 }
 
 export async function seedBaseData() {

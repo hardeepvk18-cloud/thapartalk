@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Get CampusTalk</title>
+    <meta name="description" content="Install CampusTalk — the anonymous, student-run space for Thapar." />
+    <meta name="theme-color" content="#e8590c" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      :root { --ink: #1c0d00; --soft: #3a1c02; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+        padding: 32px 20px calc(32px + env(safe-area-inset-bottom));
+        background: linear-gradient(160deg, #e8590c 0%, #ff922b 48%, #ffb547 100%);
+        color: var(--ink); -webkit-font-smoothing: antialiased;
+      }
+      .card {
+        width: 100%; max-width: 420px; background: #fff; border-radius: 22px; padding: 28px 24px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25); text-align: center;
+      }
+      .logo { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.35rem; color: var(--ink); letter-spacing: -0.02em; }
+      .logo svg path { fill: #e8590c; }
+      h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; margin: 18px 0 6px; line-height: 1.1; }
+      p.sub { color: #555; font-size: 0.95rem; line-height: 1.5; margin-bottom: 22px; }
+      .btn {
+        display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+        min-height: 52px; border-radius: 999px; border: 0; cursor: pointer; text-decoration: none;
+        font-weight: 700; font-size: 1.05rem; background: #e8590c; color: #fff; margin-bottom: 12px;
+      }
+      .btn.secondary { background: #f3f4f6; color: #1c0d00; }
+      .steps { text-align: left; background: #faf7f2; border: 1px solid #efe7db; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+      .steps h2 { font-size: 0.95rem; margin-bottom: 10px; }
+      .steps ol { margin: 0; padding-left: 20px; color: #444; font-size: 0.9rem; line-height: 1.7; }
+      .note { color: #777; font-size: 0.78rem; line-height: 1.45; margin-top: 10px; }
+      .hide { display: none; }
+      a.textlink { color: #e8590c; font-weight: 700; text-decoration: none; font-size: 0.9rem; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <p class="logo">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M20 4a12 12 0 1 0 8 19A13 13 0 0 1 20 4z" /></svg>
+        CampusTalk
+      </p>
+      <h1>Say it to campus.</h1>
+      <p class="sub">The anonymous, student-run space for Thapar. Verified students only.</p>
+
+      <!-- Android -->
+      <div id="android" class="hide">
+        <a class="btn" href="/CampusTalk.apk" id="apk">⬇ Download the app</a>
+        <a class="btn secondary" href="/">Open in browser instead</a>
+        <p class="note">On download, your phone may ask to allow installing. Tap the file, then “Install”. If the download link doesn’t work yet, use “Open in browser” and tap “Install” there.</p>
+      </div>
+
+      <!-- iPhone / iPad -->
+      <div id="ios" class="hide">
+        <div class="steps">
+          <h2>Add to your Home Screen (iPhone)</h2>
+          <ol>
+            <li>Tap <strong>Open in browser</strong> below (opens Safari).</li>
+            <li>Tap the <strong>Share</strong> icon (box with ↑) at the bottom.</li>
+            <li>Scroll and tap <strong>Add to Home Screen</strong>.</li>
+          </ol>
+        </div>
+        <a class="btn" href="/">Open in browser</a>
+        <p class="note">iPhone can’t install from a link — this adds it to your home screen, which works just like an app (full-screen, notifications).</p>
+      </div>
+
+      <!-- Desktop / other -->
+      <div id="other" class="hide">
+        <a class="btn" href="/">Open CampusTalk</a>
+        <p class="note">Open this link on your phone to install the app on your home screen.</p>
+      </div>
+
+      <p style="margin-top:14px"><a class="textlink" href="/">Skip — just open the site →</a></p>
+    </main>
+
+    <script>
+      (function () {
+        var ua = navigator.userAgent || '';
+        var isAndroid = /Android/i.test(ua);
+        var isIOS = /iPhone|iPad|iPod/i.test(ua);
+        var id = isAndroid ? 'android' : isIOS ? 'ios' : 'other';
+        document.getElementById(id).classList.remove('hide');
+      })();
+    </script>
+  </body>
+</html>

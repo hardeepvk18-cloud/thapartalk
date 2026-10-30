@@ -62,6 +62,18 @@ export function InstallLink() {
   );
 }
 
+/** Clear, always-visible install button for the top bar. Hidden once installed. */
+export function InstallIcon() {
+  useInstallTick();
+  if (isStandalone()) return null;
+  return (
+    <button type="button" className="topbar-install" onClick={openInstall} aria-label="Install app">
+      <Icon name="download" size={18} />
+      <span className="topbar-install-label">Install</span>
+    </button>
+  );
+}
+
 /** The banner: shows itself on first visit, or when openInstall() is called. */
 export function InstallPrompt() {
   useInstallTick();
@@ -106,7 +118,7 @@ export function InstallPrompt() {
         <div className="install-text">
           <strong>Add CampusTalk to your home screen</strong>
           {needsHelp ? (
-            <span>Tap the Share button, then “Add to Home Screen”.</span>
+            <span>In Safari: tap the <strong>Share</strong> icon (box with an ↑) at the bottom, scroll down, then tap <strong>Add to Home Screen</strong>.</span>
           ) : (
             <span>Opens full-screen like an app, with notifications. No app store needed.</span>
           )}

@@ -1226,3 +1226,13 @@ a.voice-banner-title:hover { text-decoration: underline; }
 @keyframes drawer-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @media (min-width: 1024px) { .drawer { display: none !important; } }
+
+/* ---------- Top-bar install button (clearly visible, hidden once installed) ---------- */
+.topbar-install {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px;
+  border-radius: var(--r-pill); border: 1px solid var(--up); background: var(--up-soft);
+  color: var(--up); font-weight: 700; font-size: 0.8rem; cursor: pointer; white-space: nowrap; flex: none;
+}
+.topbar-install:hover { background: var(--up); color: #fff; }
+.topbar-install svg { flex: none; }
+@media (max-width: 380px) { .topbar-install-label { display: none; } .topbar-install { padding: 0 9px; } }

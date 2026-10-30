@@ -8,7 +8,7 @@ import { Icon } from './Icon.jsx';
 import { InviteCard, LeaderboardPanel, StreakChip } from './Campus.jsx';
 import { ThemeToggle } from './Theme.jsx';
 import { VoicePanel } from './Voice.jsx';
-import { InstallPrompt, InstallLink } from './Install.jsx';
+import { InstallPrompt, InstallLink, InstallIcon } from './Install.jsx';
 
 export function Brand({ size = 26 }) {
   const { meta } = useSession();
@@ -94,6 +94,7 @@ function TopBar({ onMenu }) {
       <Brand size={26} />
       <SearchBox />
       <div className="topbar-actions">
+        <InstallIcon />
         <StreakChip />
         <NavLink to="/search" className="icon-btn mobile-only" aria-label="Search">
           <Icon name="search" />

@@ -1236,3 +1236,8 @@ a.voice-banner-title:hover { text-decoration: underline; }
 .topbar-install:hover { background: var(--up); color: #fff; }
 .topbar-install svg { flex: none; }
 @media (max-width: 380px) { .topbar-install-label { display: none; } .topbar-install { padding: 0 9px; } }
+
+/* Compact empty state for the home Snaps strip (no giant empty box). */
+.snap-empty-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 1px dashed var(--line-strong); background: var(--panel); border-radius: var(--r-m); padding: 11px 14px; color: var(--ink-soft); font-size: 0.85rem; cursor: pointer; }
+.snap-empty-row:hover { background: var(--hover); }
+.snap-empty-add { display: inline-flex; align-items: center; gap: 4px; color: var(--snap); font-weight: 700; flex: none; }

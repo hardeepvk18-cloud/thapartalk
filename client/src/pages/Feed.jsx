@@ -77,8 +77,6 @@ export default function Feed() {
     <div className="feed">
       <CommunityHeader space={space} />
       {!space && <SnapStrip />}
-      {!space && <VoiceBanner />}
-      {!space && <PushPrompt />}
       <FlairChips active={slug} />
 
       <SortBar sort={sort} range={range} onChange={(next) => setParams(next.sort === 'top' ? next : { sort: next.sort }, { replace: true })} />
@@ -86,6 +84,9 @@ export default function Feed() {
       <div className="post-list">
         {posts.map((p) => <PostCard key={p.id} post={p} />)}
       </div>
+
+      {!space && <VoiceBanner />}
+      {!space && <PushPrompt />}
 
       {state === 'loading' && <FeedSkeleton />}
       {state === 'error' && (

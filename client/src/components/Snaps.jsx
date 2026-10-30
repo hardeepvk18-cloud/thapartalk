@@ -85,22 +85,29 @@ export function SnapStrip() {
         <span className="grow" />
         <Link to="/snaps" className="snap-seeall">See all{snaps.length ? ` ${snaps.length}` : ''}</Link>
       </header>
-      <p className="snap-section-sub">
-        {snaps.length === 0
-          ? `What’s happening on campus right now? Be the first to post. Snaps stay up for ${lifeText(hours)}.`
-          : unseen
-            ? `${unseen} new from campus. Gone in ${lifeText(hours)}.`
-            : `You’re all caught up. Snaps stay up for ${lifeText(hours)}.`}
-      </p>
-      <div className="snap-tiles">
-        <AddTile onClick={() => setAdding(true)} />
-        {newestFirst.slice(0, 12).map((s) => (
-          <SnapTile key={s.id} snap={s} onOpen={() => open(snaps, s.id)} />
-        ))}
-        {extra.slice(0, 6).map((s) => (
-          <SnapTile key={s.id} snap={s} onOpen={() => open(extra, s.id)} />
-        ))}
-      </div>
+      {snaps.length === 0 && extra.length === 0 ? (
+        <button type="button" className="snap-empty-row" onClick={() => setAdding(true)}>
+          <span className="grow">Be the first to post what’s happening on campus — gone in {lifeText(hours)}.</span>
+          <span className="snap-empty-add"><Icon name="plus" size={16} /> Add</span>
+        </button>
+      ) : (
+        <>
+          <p className="snap-section-sub">
+            {unseen
+              ? `${unseen} new from campus. Gone in ${lifeText(hours)}.`
+              : `You’re all caught up. Snaps stay up for ${lifeText(hours)}.`}
+          </p>
+          <div className="snap-tiles">
+            <AddTile onClick={() => setAdding(true)} />
+            {newestFirst.slice(0, 12).map((s) => (
+              <SnapTile key={s.id} snap={s} onOpen={() => open(snaps, s.id)} />
+            ))}
+            {extra.slice(0, 6).map((s) => (
+              <SnapTile key={s.id} snap={s} onOpen={() => open(extra, s.id)} />
+            ))}
+          </div>
+        </>
+      )}
 
       {viewing && (
         <SnapViewer

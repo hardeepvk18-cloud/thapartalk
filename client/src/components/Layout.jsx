@@ -95,7 +95,7 @@ function TopBar({ onMenu }) {
       <SearchBox />
       <div className="topbar-actions">
         <InstallIcon />
-        <StreakChip />
+        <span className="desktop-only"><StreakChip /></span>
         <NavLink to="/search" className="icon-btn mobile-only" aria-label="Search">
           <Icon name="search" />
         </NavLink>

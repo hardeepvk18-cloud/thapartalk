@@ -114,7 +114,7 @@ function FlairChips({ active }) {
     <nav className="flair-chips" aria-label="Filter by flair">
       <Link to="/" className={`flair-chip ${!active ? 'is-active' : ''}`}>All</Link>
       <Link to="/snaps" className="flair-chip flair-chip-snap">📸 Snaps</Link>
-      <Link to="/pact" className="flair-chip">💘 Pact</Link>
+      <Link to="/pact" className="flair-chip">🧩 Pact</Link>
       {meta.spaces.map((s) => (
         <Link key={s.slug} to={`/s/${s.slug}`} className={`flair-chip ${active === s.slug ? 'is-active' : ''}`} style={{ '--h': s.hue }}>
           {s.name}

@@ -158,7 +158,7 @@ function LeftRail() {
             <Icon name="camera" /> Campus Snaps <span className="nav-snap-tag"><span className="snap-live-dot" aria-hidden="true" /> Live</span>
           </NavLink>
         </li>
-        <li><NavLink to="/pact" className="nav-pact"><span className="nav-emoji" aria-hidden="true">💘</span> Thapar Pact</NavLink></li>
+        <li><NavLink to="/pact" className="nav-pact"><span className="nav-emoji" aria-hidden="true">🧩</span> Thapar Pact</NavLink></li>
         <li><NavLink to="/wiki"><Icon name="book" /> Wiki &amp; FAQ</NavLink></li>
         <li><NavLink to="/notifications"><Icon name="bell" /> Notifications <UnreadDot /></NavLink></li>
         {isMod && <li><NavLink to="/mod"><Icon name="shield" /> Mod queue</NavLink></li>}

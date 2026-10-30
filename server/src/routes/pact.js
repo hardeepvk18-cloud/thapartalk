@@ -116,7 +116,7 @@ router.post('/matches/:id/connect', requireMember, async (req, res) => {
   const both = m.connects.length === 2;
   if (firstPress) notify(other, {
     type: 'pact',
-    text: both ? 'You and your Pact match both want to connect. Their Instagram is unlocked 💘' : 'One of your Thapar Pact matches wants to connect 👀',
+    text: both ? 'You both pressed Connect — you can see each other’s Instagram now.' : 'One of your Thapar Pact matches wants to connect.',
     link: '/pact',
   });
   const [mine] = (await matchesFor(req.user, m.cycle)).filter((x) => x.id === String(m._id));

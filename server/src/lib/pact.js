@@ -133,7 +133,7 @@ async function finishMatching(id) {
   for (const s of subs) {
     notify(s.user, {
       type: 'pact',
-      text: matched.has(String(s.user)) ? 'Your Thapar Pact matches are out 💘' : 'Thapar Pact results are out. No match this time. Join this month’s round for another chance.',
+      text: matched.has(String(s.user)) ? 'Your Thapar Pact matches are out — see who thinks like you.' : 'Thapar Pact results are out. No match this time. Join this month’s round for another chance.',
       link: '/pact',
     });
   }

@@ -32,12 +32,12 @@ export default function Pact() {
   return (
     <div className="page pact">
       <header className="pact-hero">
-        <span className="pact-mark" aria-hidden="true">💘</span>
+        <span className="pact-mark" aria-hidden="true">🧩</span>
         <div className="grow">
           <h1>Thapar Pact</h1>
           <p className="muted">
-            Answer 20 questions any time in {month}. Results are planned for <strong>{revealText(data.cycle.revealAt)}</strong>. You get your
-            three most compatible people on campus, with a score for each.
+            Not a dating thing — just the people on campus who think like you. Answer 20 questions any time in {month}, and
+            on <strong>{revealText(data.cycle.revealAt)}</strong> you get your three closest matches, with a score for each.
           </p>
           <p className="muted pact-privacy">
             Admins can read submitted answers to run the matching. Your Instagram stays hidden until both of you press Connect.
@@ -74,7 +74,7 @@ export default function Pact() {
         <ul>
           <li>Each answer is compared with every other person’s. Closer answers score higher.</li>
           <li>Categories count differently: values 30%, lifestyle 25%, personality 20%, relationship style 15%, interests 10%.</li>
-          <li>You get up to three matches. They see you too: your handle, your year and the score. Nothing else.</li>
+          <li>You get up to three people whose answers are closest to yours. They see you too: your handle, your year and the score. Nothing else.</li>
           <li>Your Instagram stays hidden unless you <strong>both</strong> press Connect.</li>
           <li>Only verified Thapar students aged 18 or over can join. Your date of birth is checked once and never saved.</li>
           <li>A new round opens every month. Join again each month to be matched again.</li>
@@ -129,7 +129,7 @@ function PactForm({ data, onDone }) {
     setError(null);
     try {
       await api('/pact', { method: 'POST', body: { dob, gender, lookingFor, year, yearPref, instagram, answers } });
-      toast(`You’re in for ${monthName(data.cycle.id)} 💘`);
+      toast(`You’re in for ${monthName(data.cycle.id)} ✓`);
       onDone();
     } catch (err) {
       setError(err.message);
@@ -166,6 +166,7 @@ function PactForm({ data, onDone }) {
             </select>
           </label>
         </div>
+        <p className="hint">This just sets who you’re matched with — it’s about finding people on the same wavelength, not a date.</p>
         <label className="field">
           <span>My year</span>
           <select value={year} onChange={(e) => setYear(e.target.value)} required>
@@ -248,7 +249,7 @@ function MatchCard({ match, onChange }) {
     try {
       const r = await api(`/pact/matches/${match.id}/connect`, { method: 'POST' });
       onChange(r.match);
-      toast(r.match.instagram ? 'It’s mutual. Instagram unlocked 💘' : 'Sent. If they connect too, you’ll both see each other’s Instagram.');
+      toast(r.match.instagram ? 'It’s mutual — you can see each other’s Instagram now.' : 'Sent. If they connect too, you’ll both see each other’s Instagram.');
     } catch (err) {
       toast(err.message, 'error');
     } finally {

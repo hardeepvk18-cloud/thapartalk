@@ -153,7 +153,7 @@ export default function Login() {
         <div className="login-features">
           <ul>
             <li><span aria-hidden="true">🗣️</span><div><strong>Anonymous discussions</strong>Placements, hostel life, confessions, memes.</div></li>
-            <li><span aria-hidden="true">💘</span><div><strong>Thapar Pact</strong>20 questions, matched with your most compatible people. Monthly.</div></li>
+            <li><span aria-hidden="true">🧩</span><div><strong>Thapar Pact</strong>20 questions, meet the people on campus who think like you. Monthly.</div></li>
             <li><span aria-hidden="true">📣</span><div><strong>ThaparVoice</strong>Petitions that reach the administration.</div></li>
             <li><span aria-hidden="true">📸</span><div><strong>Campus Snaps</strong>Story-style campus photos, gone in a day.</div></li>
           </ul>

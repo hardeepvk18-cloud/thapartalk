@@ -40,7 +40,7 @@ try {
     admin = await User.findOne({ emailHash: hashEmail(flag('as')), role: 'admin' });
     if (!admin) throw new Error('That email is not an admin account');
   } else {
-    const admins = await User.find({ role: 'admin', desk: { $exists: false } }).limit(2);
+    const admins = await User.find({ role: 'admin', desk: null }).limit(2);
     if (admins.length !== 1) throw new Error(admins.length ? 'More than one admin: add --as=your@thapar.edu' : 'No admin yet: run npm run set-role -- <email> admin first');
     admin = admins[0];
   }

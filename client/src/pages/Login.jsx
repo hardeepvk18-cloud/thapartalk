@@ -55,36 +55,32 @@ export default function Login() {
 
   return (
     <div className="login">
-      <section className="login-copy">
+      <section className="login-head">
         <p className="login-brand">
           <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
             <path d="M20 4a12 12 0 1 0 8 19A13 13 0 0 1 20 4z" fill="var(--lamp)" />
           </svg>
           {meta.appName}
         </p>
-        {location.pathname.startsWith('/petitions/') && (
-          <p className="notice">Verify with your college email to sign this petition. You'll come straight back to it, and nobody will see that you signed.</p>
-        )}
         <h1 className="login-headline">Say it to campus.</h1>
         <p className="login-lede">
-          A student-run space for Thapar. Post as a handle or as nobody at all. Your college email only proves you’re a
-          student — no one here, moderators included, ever sees it.
+          A student-run, anonymous space for Thapar. Post as a handle — or as nobody at all.
         </p>
+      </section>
 
-        <div className="login-anon">
-          <strong>You’re anonymous here.</strong> Other students only ever see your handle — never your real name or email.
-          Post in <em>Ghost mode</em> and even moderators can’t tell it’s you. Your account is linked to a hashed college
-          email only so bans work; it’s never shown to anyone. The one exception: for serious violations — threats,
-          harassment, sharing someone’s private info, or illegal content — an admin can reveal a ghost author, with a
-          written reason, and it’s recorded in the public mod log. Anonymous here means anonymous to other people, not a
-          free pass to harm someone.
-        </div>
+      <section className="login-peek" aria-hidden="true">
+        {TEASERS.map((t) => (
+          <div key={t.title} className="peek-row">
+            <span className="peek-score">▲ {t.score}</span>
+            <span className="peek-space">{t.space}</span>
+            <span className="peek-title">{t.title}</span>
+          </div>
+        ))}
+      </section>
 
-        {stats?.ogLeft > 0 && (
-          <p className="og-countdown">
-            <span className="badge badge-og">OG</span>
-            <span><strong>{stats.ogLeft}</strong> of {stats.ogLimit} founding-member badges left. Join now and it’s yours for good.</span>
-          </p>
+      <section className="login-formblock">
+        {location.pathname.startsWith('/petitions/') && (
+          <p className="notice">Verify with your college email to sign this petition. Nobody will see that you signed.</p>
         )}
 
         {step === 'email' ? (
@@ -142,34 +138,28 @@ export default function Login() {
           </form>
         )}
 
-        <ul className="login-points">
-          <li><strong>Anonymous to everyone.</strong> No one sees your name or email — not even moderators. An admin can unmask a ghost author only for serious violations, with a logged reason.</li>
-          <li><strong>Not lawless.</strong> Every account is tied to one college email, so rule-breakers get banned for real.</li>
-          <li><strong>Moderated in public.</strong> Students moderate, and every removal names the rule it broke.</li>
-          <li><strong>Made for campus life.</strong> Placements, academics, hostel life and campus events.</li>
-        </ul>
+        <p className="login-anon-line">
+          <strong>Anonymous to everyone.</strong> No one — not even moderators — sees your name or email. Your email is
+          hashed only so bans work.
+        </p>
+
+        {stats?.ogLeft > 0 && (
+          <p className="og-countdown">
+            <span className="badge badge-og">OG</span>
+            <span><strong>{stats.ogLeft}</strong> of {stats.ogLimit} founding-member badges left.</span>
+          </p>
+        )}
 
         <div className="login-features">
-          <h2 className="login-features-title">What’s inside</h2>
           <ul>
-            <li><span aria-hidden="true">🗣️</span><div><strong>Anonymous discussions</strong>Placements, academics, hostel life, confessions, memes — post as a handle or as nobody at all.</div></li>
-            <li><span aria-hidden="true">💘</span><div><strong>Thapar Pact</strong>Answer 20 questions and get matched with your most compatible people on campus. New round every month.</div></li>
-            <li><span aria-hidden="true">📣</span><div><strong>ThaparVoice</strong>Sign and start petitions that actually reach the administration, with a verified signature report.</div></li>
-            <li><span aria-hidden="true">📸</span><div><strong>Campus Snaps</strong>Story-style photos of what’s happening on campus right now — gone in a day.</div></li>
+            <li><span aria-hidden="true">🗣️</span><div><strong>Anonymous discussions</strong>Placements, hostel life, confessions, memes.</div></li>
+            <li><span aria-hidden="true">💘</span><div><strong>Thapar Pact</strong>20 questions, matched with your most compatible people. Monthly.</div></li>
+            <li><span aria-hidden="true">📣</span><div><strong>ThaparVoice</strong>Petitions that reach the administration.</div></li>
+            <li><span aria-hidden="true">📸</span><div><strong>Campus Snaps</strong>Story-style campus photos, gone in a day.</div></li>
           </ul>
         </div>
 
         <LegalLinks />
-      </section>
-
-      <section className="login-peek" aria-hidden="true">
-        {TEASERS.map((t) => (
-          <div key={t.title} className="peek-row">
-            <span className="peek-score">▲ {t.score}</span>
-            <span className="peek-space">{t.space}</span>
-            <span className="peek-title">{t.title}</span>
-          </div>
-        ))}
       </section>
     </div>
   );

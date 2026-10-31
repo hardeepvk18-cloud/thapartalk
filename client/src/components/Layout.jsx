@@ -50,33 +50,14 @@ function UnreadDot() {
 export function Layout({ children }) {
   useUnreadPolling();
   const { pathname } = useLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
-  useEffect(() => { setMenuOpen(false); }, [pathname]);
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && setMenuOpen(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
   return (
     <div className="app">
       <a href="#main" className="skip-link">Skip to content</a>
-      <TopBar onMenu={() => setMenuOpen(true)} />
+      <TopBar />
       <div className="shell">
         <LeftRail />
         <main id="main" className="main"><div className="page-swap" key={pathname}>{children}</div></main>
         <RightRail />
-      </div>
-      <div className={`drawer${menuOpen ? ' open' : ''}`} aria-hidden={!menuOpen}>
-        <div className="drawer-backdrop" onClick={() => setMenuOpen(false)} />
-        <div className="drawer-panel" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="drawer-head">
-            <Brand size={24} />
-            <button type="button" className="icon-btn" onClick={() => setMenuOpen(false)} aria-label="Close menu">
-              <Icon name="close" />
-            </button>
-          </div>
-          <LeftRail />
-        </div>
       </div>
       <BottomNav />
       <InstallPrompt />
@@ -84,13 +65,10 @@ export function Layout({ children }) {
   );
 }
 
-function TopBar({ onMenu }) {
+function TopBar() {
   const { me } = useSession();
   return (
     <header className="topbar">
-      <button type="button" className="icon-btn hamburger mobile-only" onClick={onMenu} aria-label="Open menu">
-        <Icon name="menu" />
-      </button>
       <Brand size={26} />
       <SearchBox />
       <div className="topbar-actions">

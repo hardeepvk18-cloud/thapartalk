@@ -43,6 +43,7 @@ export default function Profile() {
         </div>
       </header>
 
+      {isMe && <ProfileMenu />}
       {isMe && <Settings />}
 
       {isMe ? <MyTabs posts={posts} /> : (
@@ -54,6 +55,22 @@ export default function Profile() {
         </>
       )}
     </div>
+  );
+}
+
+function ProfileMenu() {
+  const { me } = useSession();
+  const isMod = ['mod', 'admin'].includes(me.role);
+  return (
+    <nav className="profile-menu" aria-label="More">
+      <Link to="/petitions"><span className="pm-ic" aria-hidden="true">📣</span> ThaparVoice <span className="pm-tag">Petitions</span></Link>
+      <Link to="/snaps"><span className="pm-ic" aria-hidden="true">📸</span> Campus Snaps</Link>
+      <Link to="/pact"><span className="pm-ic" aria-hidden="true">🧩</span> Thapar Pact</Link>
+      <Link to="/wiki"><span className="pm-ic" aria-hidden="true">📖</span> Wiki &amp; FAQ</Link>
+      <Link to="/notifications"><span className="pm-ic" aria-hidden="true">🔔</span> Notifications</Link>
+      {isMod && <Link to="/mod"><span className="pm-ic" aria-hidden="true">🛡️</span> Mod queue</Link>}
+      {me.role === 'admin' && <Link to="/admin"><span className="pm-ic" aria-hidden="true">⚙️</span> Post &amp; schedule</Link>}
+    </nav>
   );
 }
 

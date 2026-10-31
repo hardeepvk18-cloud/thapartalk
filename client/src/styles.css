@@ -1280,3 +1280,18 @@ a.voice-banner-title:hover { text-decoration: underline; }
 .post-actions .action { background: transparent; color: var(--ink-faint); height: 34px; padding: 0 8px; }
 .post-actions .action:hover { background: var(--pill); color: var(--ink); }
 .post-actions .action.is-saved { color: var(--up); }
+
+/* ---------- Profile hub menu (replaces the mobile side drawer) ---------- */
+.profile-menu { display: flex; flex-direction: column; margin: 10px 0 16px; border: 1px solid var(--line); border-radius: var(--r-m); overflow: hidden; }
+.profile-menu a { display: flex; align-items: center; gap: 12px; padding: 13px 16px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 0.95rem; border-bottom: 1px solid var(--line); }
+.profile-menu a:last-child { border-bottom: 0; }
+.profile-menu a:hover { background: var(--hover); }
+.profile-menu .pm-ic { font-size: 1.15rem; width: 24px; text-align: center; flex: none; }
+.profile-menu .pm-tag { margin-left: auto; font-size: 0.68rem; font-weight: 700; background: var(--voice-soft); color: var(--voice); padding: 2px 9px; border-radius: var(--r-pill); }
+/* side drawer removed on mobile; keep it hidden everywhere in case stale markup lingers */
+.drawer { display: none !important; }
+
+/* "Today" quick tab — surfaces what's buzzing on campus right now */
+.sort-tabs .sort-today { color: var(--up); font-weight: 700; }
+.sort-tabs .sort-today:hover { background: var(--up-soft); color: var(--up); }
+.sort-tabs .sort-today.is-active { background: var(--up-soft); color: var(--up); }

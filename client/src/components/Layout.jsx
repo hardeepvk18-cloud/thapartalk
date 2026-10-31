@@ -63,7 +63,7 @@ export function Layout({ children }) {
       <TopBar onMenu={() => setMenuOpen(true)} />
       <div className="shell">
         <LeftRail />
-        <main id="main" className="main">{children}</main>
+        <main id="main" className="main"><div className="page-swap" key={pathname}>{children}</div></main>
         <RightRail />
       </div>
       <div className={`drawer${menuOpen ? ' open' : ''}`} aria-hidden={!menuOpen}>
@@ -250,7 +250,7 @@ function BottomNav() {
       <NavLink to="/" end><Icon name="home" /><span>Home</span></NavLink>
       <NavLink to="/snaps" className="bottomnav-snap"><Icon name="camera" /><span>Snaps</span></NavLink>
       <NavLink to="/submit" className="bottomnav-create" aria-label="Create a post"><Icon name="plus" size={26} /></NavLink>
-      <NavLink to="/petitions" className="bottomnav-voice"><Icon name="megaphone" /><span>Voice</span></NavLink>
+      <NavLink to="/pact" className="bottomnav-pact"><span className="nav-emoji" aria-hidden="true">🧩</span><span>Pact</span></NavLink>
       <NavLink to={`/u/${me.handle}`}><Icon name="user" /><span>You</span></NavLink>
     </nav>
   );

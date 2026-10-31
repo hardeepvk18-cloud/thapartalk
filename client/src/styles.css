@@ -1251,3 +1251,13 @@ a.voice-banner-title:hover { text-decoration: underline; }
 .inapp-banner .btn { background: #fff; color: var(--up); border: 0; font-weight: 700; }
 .inapp-close { background: transparent; border: 0; color: #fff; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-pill); cursor: pointer; flex: none; }
 .inapp-close:hover { background: rgba(255, 255, 255, 0.2); }
+
+/* ---------- Instagram-like tab feel: smooth page swap + tactile bottom nav ---------- */
+.page-swap { animation: pageIn 0.2s ease-out; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.bottomnav a { transition: color 0.15s ease, transform 0.08s ease; }
+.bottomnav a:active { transform: scale(0.9); }
+.bottomnav .bottomnav-create:active { transform: scale(0.92); }
+.bottomnav .nav-emoji { font-size: 20px; line-height: 1; }
+.bottomnav a.bottomnav-pact.active { color: var(--pact); }
+@media (prefers-reduced-motion: reduce) { .page-swap { animation: none; } .bottomnav a:active, .bottomnav .bottomnav-create:active { transform: none; } }

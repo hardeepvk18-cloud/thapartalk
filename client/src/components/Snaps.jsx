@@ -37,10 +37,25 @@ function timeLeftShort(date) {
 }
 
 /** One portrait tile: the photo, the poster, and a ring when you haven't seen it yet. */
+// Text-snap backgrounds; the server stores only the index.
+export const SNAP_BGS = [
+  'linear-gradient(135deg, #e8590c, #ff922b)',
+  'linear-gradient(135deg, #7048e8, #f06595)',
+  'linear-gradient(135deg, #1098ad, #66d9e8)',
+  'linear-gradient(135deg, #f03e3e, #ff8787)',
+  'linear-gradient(135deg, #2b8a3e, #51cf66)',
+  'linear-gradient(135deg, #1c1c22, #495057)',
+];
+const snapBg = (i) => SNAP_BGS[i] || SNAP_BGS[0];
+
 function SnapTile({ snap, onOpen, big = false }) {
   return (
     <button type="button" className={`snap-tile ${big ? 'is-big' : ''} ${!snap.seen && !snap.mine ? 'is-new' : ''}`} onClick={onOpen}>
-      <img src={snap.imageUrl} alt={snap.caption || `Snap from ${snap.author.handle}`} loading="lazy" />
+      {snap.imageUrl ? (
+        <img src={snap.imageUrl} alt={snap.caption || `Snap from ${snap.author.handle}`} loading="lazy" />
+      ) : (
+        <span className="snap-tile-textbg" style={{ background: snapBg(snap.bg) }}>{snap.text}</span>
+      )}
       <span className="snap-tile-shade" aria-hidden="true" />
       <span className="snap-tile-who">
         <Avatar seed={snap.author.avatarSeed} size={20} />
@@ -225,9 +240,12 @@ export function SnapsPage() {
 function SnapComposer({ left, hours, onClose, onPosted }) {
   const { me } = useSession();
   const toast = useToast();
+  const [mode, setMode] = useState('photo'); // 'photo' | 'text'
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [caption, setCaption] = useState('');
+  const [text, setText] = useState('');
+  const [bg, setBg] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -242,10 +260,14 @@ function SnapComposer({ left, hours, onClose, onPosted }) {
     setBusy(true);
     setError(null);
     try {
-      const form = new FormData();
-      form.append('image', file);
-      form.append('caption', caption.trim());
-      await api('/snaps', { method: 'POST', form });
+      if (mode === 'photo') {
+        const form = new FormData();
+        form.append('image', file);
+        form.append('caption', caption.trim());
+        await api('/snaps', { method: 'POST', form });
+      } else {
+        await api('/snaps', { method: 'POST', body: { text: text.trim(), bg } });
+      }
       toast(`Snap posted. It disappears in ${lifeText(hours)}.`);
       onPosted();
     } catch (err) {
@@ -254,6 +276,8 @@ function SnapComposer({ left, hours, onClose, onPosted }) {
     }
   }
 
+  const ready = mode === 'photo' ? !!file : text.trim().length > 0;
+
   return (
     <Dialog title="Post a snap" onClose={onClose}>
       <div className="stack snap-composer">
@@ -261,26 +285,68 @@ function SnapComposer({ left, hours, onClose, onPosted }) {
           <p className="form-error">You’ve posted 10 snaps today. Try again tomorrow.</p>
         ) : (
           <>
-            <label className={`snap-pick ${preview ? 'has-photo' : ''}`}>
-              {preview ? <img src={preview} alt="Your snap" /> : (
-                <span className="snap-pick-empty">
-                  <Icon name="image" size={32} />
-                  <span>Take or choose a photo</span>
-                </span>
-              )}
-              <input type="file" accept="image/*" onChange={(e) => e.target.files[0] && setFile(e.target.files[0])} className="sr-only" />
-            </label>
-            <label className="field">
-              <span className="field-row">Caption (optional) <span className="muted">{caption.length}/120</span></span>
-              <input value={caption} maxLength={120} onChange={(e) => setCaption(e.target.value)} placeholder="Library at 2 am, still full" />
-            </label>
+            <div className="snap-mode" role="tablist" aria-label="Snap type">
+              <button type="button" role="tab" aria-selected={mode === 'photo'} className={mode === 'photo' ? 'is-active' : ''} onClick={() => setMode('photo')}>
+                <Icon name="camera" size={16} /> Photo
+              </button>
+              <button type="button" role="tab" aria-selected={mode === 'text'} className={mode === 'text' ? 'is-active' : ''} onClick={() => setMode('text')}>
+                <Icon name="text" size={16} /> Text
+              </button>
+            </div>
+
+            {mode === 'photo' ? (
+              <>
+                <label className={`snap-pick ${preview ? 'has-photo' : ''}`}>
+                  {preview ? <img src={preview} alt="Your snap" /> : (
+                    <span className="snap-pick-empty">
+                      <Icon name="image" size={32} />
+                      <span>Take or choose a photo</span>
+                    </span>
+                  )}
+                  <input type="file" accept="image/*" onChange={(e) => e.target.files[0] && setFile(e.target.files[0])} className="sr-only" />
+                </label>
+                <label className="field">
+                  <span className="field-row">Caption (optional) <span className="muted">{caption.length}/120</span></span>
+                  <input value={caption} maxLength={120} onChange={(e) => setCaption(e.target.value)} placeholder="Library at 2 am, still full" />
+                </label>
+              </>
+            ) : (
+              <>
+                <div className="snap-text-preview" style={{ background: snapBg(bg) }}>
+                  <textarea
+                    value={text}
+                    maxLength={180}
+                    onChange={(e) => setText(e.target.value)}
+                    placeholder="What's happening on campus right now?"
+                    rows={3}
+                    aria-label="Snap text"
+                  />
+                </div>
+                <div className="snap-bg-row" role="radiogroup" aria-label="Background colour">
+                  {SNAP_BGS.map((g, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      className={`snap-bg-dot ${bg === i ? 'is-on' : ''}`}
+                      style={{ background: g }}
+                      aria-label={`Background ${i + 1}`}
+                      aria-pressed={bg === i}
+                      onClick={() => setBg(i)}
+                    />
+                  ))}
+                  <span className="muted snap-bg-count">{text.length}/180</span>
+                </div>
+              </>
+            )}
+
             <p className="hint">
-              Posted as <strong>{me.handle}</strong>, never anonymous. Gone after {lifeText(hours)}. Only post people who are okay with it — anyone in the photo can take it down.
+              Posted as <strong>{me.handle}</strong>, never anonymous. Gone after {lifeText(hours)}.
+              {mode === 'photo' && ' Only post people who are okay with it — anyone in the photo can take it down.'}
             </p>
             {error && <p className="form-error" role="alert">{error}</p>}
             <div className="row-end">
               <button type="button" className="btn btn-quiet" onClick={onClose}>Cancel</button>
-              <button type="button" className="btn btn-primary" disabled={!file || busy} onClick={post}>{busy ? 'Posting…' : 'Post snap'}</button>
+              <button type="button" className="btn btn-primary" disabled={!ready || busy} onClick={post}>{busy ? 'Posting…' : 'Post snap'}</button>
             </div>
           </>
         )}
@@ -429,7 +495,11 @@ function SnapViewer({ snaps, start = null, canHighlight = false, onChange, onClo
           <button type="button" className="snap-icon" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
         </header>
 
-        <img className="snap-img" src={snap.imageUrl} alt={snap.caption || `Snap from ${snap.author.handle}`} draggable="false" />
+        {snap.imageUrl ? (
+          <img className="snap-img" src={snap.imageUrl} alt={snap.caption || `Snap from ${snap.author.handle}`} draggable="false" />
+        ) : (
+          <div className="snap-img snap-img-text" style={{ background: snapBg(snap.bg) }}><p>{snap.text}</p></div>
+        )}
 
         {/* Tap left third to go back, anywhere else to go forward; hold to pause. */}
         <div
@@ -499,10 +569,15 @@ export function SnapModQueue() {
       <ul>
         {snaps.map((s) => (
           <li key={s.id} className="card">
-            <img src={s.imageUrl} alt="" />
+            {s.imageUrl ? (
+              <img src={s.imageUrl} alt="" />
+            ) : (
+              <span className="snap-modq-text" style={{ background: snapBg(s.bg) }}>{s.text}</span>
+            )}
             <div className="grow">
               <strong>{s.author}</strong> <span className="muted">· {timeAgo(s.createdAt)}</span>
               {s.caption && <p>{s.caption}</p>}
+              {s.text && <p>{s.text}</p>}
               <p className="muted">
                 {s.hiddenReason === 'in-photo' ? 'Hidden: someone said they’re in it' : s.hiddenReason === 'reports' ? `Hidden: ${s.reportCount} reports` : `${s.reportCount} ${s.reportCount === 1 ? 'report' : 'reports'}, still live`}
               </p>

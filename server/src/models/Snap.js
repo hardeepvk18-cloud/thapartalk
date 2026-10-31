@@ -12,8 +12,11 @@ export const REACTIONS = ['fire', 'laugh', 'heart'];
 const snapSchema = new mongoose.Schema(
   {
     author: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    image: { type: String, required: true }, // file name inside the upload dir, e.g. snap-<hex>.webp
+    image: { type: String, default: null }, // file name inside the upload dir, e.g. snap-<hex>.webp; null for a text snap
     caption: { type: String, default: '', maxlength: 120 },
+    // Text snaps ("what's happening now" without a photo): a line of text on a coloured background.
+    text: { type: String, default: '', maxlength: 180 },
+    bg: { type: Number, default: 0 }, // index into the client's background palette
     status: { type: String, enum: ['live', 'hidden'], default: 'live' },
     // in-photo: someone said "I'm in this" (hidden at once); reports: enough reports piled up.
     hiddenReason: { type: String, enum: ['in-photo', 'reports', null], default: null },

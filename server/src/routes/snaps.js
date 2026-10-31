@@ -34,8 +34,10 @@ function serializeSnap(snap, { viewer, seen } = {}) {
   const mine = viewer && String(snap.author?._id || snap.author) === String(viewer._id);
   return {
     id: String(snap._id),
-    imageUrl: `/uploads/${snap.image}`,
+    imageUrl: snap.image ? `/uploads/${snap.image}` : null,
     caption: snap.caption,
+    text: snap.text || '',
+    bg: snap.bg || 0,
     author: publicAuthor(snap.author),
     createdAt: snap.createdAt,
     expiresAt: snap.expiresAt,
@@ -76,31 +78,50 @@ router.post(
   rateLimit({ name: 'snap', windowMs: 60 * 1000, max: 3, message: 'One moment — try again in a minute' }),
   upload.single('image'),
   async (req, res) => {
-    if (!req.file) throw new HttpError(400, 'Add a photo');
-    const { caption } = z.object({ caption: z.string().trim().max(120).default('') }).parse(req.body || {});
+    const { caption, text, bg } = z
+      .object({
+        caption: z.string().trim().max(120).default(''),
+        text: z.string().trim().max(180).default(''),
+        bg: z.coerce.number().int().min(0).max(7).default(0),
+      })
+      .parse(req.body || {});
+
+    const hasPhoto = !!req.file;
+    if (!hasPhoto && !text) throw new HttpError(400, 'Add a photo or write something.');
 
     const recent = await Snap.countDocuments({ author: req.user._id, createdAt: { $gt: new Date(Date.now() - DAY_MS) } });
     if (recent >= SNAPS_PER_DAY) throw new HttpError(429, `You can post ${SNAPS_PER_DAY} snaps a day. Try again tomorrow.`);
 
-    const matches = await scanFields({ caption }, { allowPhone: false });
+    const matches = await scanFields(hasPhoto ? { caption } : { text }, { allowPhone: false });
     if (matches.length) throw automodError(matches);
 
-    let output;
-    try {
-      // Re-encoding strips EXIF, which carries GPS and device details.
-      output = await sharp(req.file.buffer, { limitInputPixels: 40_000_000 })
-        .rotate()
-        .resize({ width: 1080, height: 1920, fit: 'inside', withoutEnlargement: true })
-        .webp({ quality: 78 })
-        .toBuffer();
-    } catch {
-      throw new HttpError(400, "That file isn't a photo we can read");
+    let image = null;
+    if (hasPhoto) {
+      let output;
+      try {
+        // Re-encoding strips EXIF, which carries GPS and device details.
+        output = await sharp(req.file.buffer, { limitInputPixels: 40_000_000 })
+          .rotate()
+          .resize({ width: 1080, height: 1920, fit: 'inside', withoutEnlargement: true })
+          .webp({ quality: 78 })
+          .toBuffer();
+      } catch {
+        throw new HttpError(400, "That file isn't a photo we can read");
+      }
+      await fs.mkdir(config.uploadDir, { recursive: true });
+      image = `snap-${crypto.randomBytes(16).toString('hex')}.webp`;
+      await fs.writeFile(path.join(config.uploadDir, image), output);
     }
-    await fs.mkdir(config.uploadDir, { recursive: true });
-    const image = `snap-${crypto.randomBytes(16).toString('hex')}.webp`;
-    await fs.writeFile(path.join(config.uploadDir, image), output);
 
-    const snap = await Snap.create({ author: req.user._id, image, caption, expiresAt: new Date(Date.now() + snapLifetimeMs()) });
+    const snap = await Snap.create({
+      author: req.user._id,
+      image,
+      caption: hasPhoto ? caption : '',
+      text: hasPhoto ? '' : text,
+      bg: hasPhoto ? 0 : bg,
+      // Text snaps are the "what's happening today" layer — always a 24h life, even while photo snaps run longer at launch.
+      expiresAt: new Date(Date.now() + (hasPhoto ? snapLifetimeMs() : DAY_MS)),
+    });
     await snap.populate('author', AUTHOR_FIELDS);
     res.status(201).json({ snap: serializeSnap(snap, { viewer: req.user }) });
   },
@@ -178,7 +199,7 @@ async function removeSnap(snap) {
   await Promise.all([
     Snap.deleteOne({ _id: snap._id }),
     SnapSeen.deleteMany({ snap: snap._id }),
-    fs.unlink(path.join(config.uploadDir, snap.image)).catch(() => {}),
+    snap.image ? fs.unlink(path.join(config.uploadDir, snap.image)).catch(() => {}) : Promise.resolve(),
   ]);
 }
 
@@ -216,8 +237,10 @@ router.get('/mod/queue', requireMod, async (req, res) => {
   res.json({
     snaps: snaps.map((s) => ({
       id: String(s._id),
-      imageUrl: `/uploads/${s.image}`,
+      imageUrl: s.image ? `/uploads/${s.image}` : null,
       caption: s.caption,
+      text: s.text || '',
+      bg: s.bg || 0,
       author: s.author?.handle ?? '[deleted]',
       status: s.status,
       hiddenReason: s.hiddenReason,

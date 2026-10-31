@@ -63,19 +63,31 @@ export function PostCard({ post: initial, full = false, startEditing = false }) 
 
   return (
     <article className={`post-card ${full ? 'is-full' : ''} ${post.pinned ? 'is-pinned' : ''}`} onClick={openFromCard}>
-      <header className="post-meta">
-        {post.pinned && (
-          <span className="pinned-label">
-            <Icon name="pin" size={14} /> Pinned by mods
-          </span>
-        )}
-        <AuthorTag author={post.author} ghost={post.isGhost || !post.author} size={18} />
+      {post.pinned && (
+        <span className="pinned-label">
+          <Icon name="pin" size={14} /> Pinned by mods
+        </span>
+      )}
+      <header className="post-head">
+        <AuthorTag author={post.author} ghost={post.isGhost || !post.author} size={32} />
         <span className="meta-sep" aria-hidden="true">•</span>
-        <time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
+        <time className="post-time" dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
         {post.editedAt && <span className="muted">(edited)</span>}
-        {post.status === 'held' && (
-          <span className="tag tag-warn">{post.holdReason === 'new-image' ? 'Waiting for a quick photo check' : 'Under review'}</span>
-        )}
+        <Flair slug={post.space} />
+        <span className="post-head-end" onClick={stop}>
+          {post.status === 'held' && (
+            <span className="tag tag-warn">{post.holdReason === 'new-image' ? 'Photo check' : 'Under review'}</span>
+          )}
+          <ContentMenu
+            targetType="post"
+            item={post}
+            onEdit={() => (full ? setEditing(true) : navigate(`${href}?edit=1`))}
+            onChange={(patch) => {
+              if (patch.status === 'deleted' && full) navigate('/');
+              setPost((p) => ({ ...p, ...patch }));
+            }}
+          />
+        </span>
       </header>
 
       {full ? <h1 className="post-title">{post.title}</h1> : (
@@ -83,7 +95,6 @@ export function PostCard({ post: initial, full = false, startEditing = false }) 
           <Link to={href}>{post.title}</Link>
         </h2>
       )}
-      <div className="post-flair"><Flair slug={post.space} /></div>
 
       {post.status === 'removed' && (
         <p className="removed-note">
@@ -136,19 +147,11 @@ export function PostCard({ post: initial, full = false, startEditing = false }) 
             <span className="hide-sm">{sharing ? 'Making image…' : 'Share'}</span>
           </button>
         )}
+        <span className="grow" aria-hidden="true" />
         <button type="button" className={`action ${post.saved ? 'is-saved' : ''}`} onClick={toggleSave} aria-pressed={post.saved}>
           <Icon name="bookmark" size={18} filled={post.saved} />
           <span className="hide-sm">{post.saved ? 'Saved' : 'Save'}</span>
         </button>
-        <ContentMenu
-          targetType="post"
-          item={post}
-          onEdit={() => (full ? setEditing(true) : navigate(`${href}?edit=1`))}
-          onChange={(patch) => {
-            if (patch.status === 'deleted' && full) navigate('/');
-            setPost((p) => ({ ...p, ...patch }));
-          }}
-        />
       </footer>
     </article>
   );

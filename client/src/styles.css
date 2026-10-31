@@ -1261,3 +1261,22 @@ a.voice-banner-title:hover { text-decoration: underline; }
 .bottomnav .nav-emoji { font-size: 20px; line-height: 1; }
 .bottomnav a.bottomnav-pact.active { color: var(--pact); }
 @media (prefers-reduced-motion: reduce) { .page-swap { animation: none; } .bottomnav a:active, .bottomnav .bottomnav-create:active { transform: none; } }
+
+/* ---------- Instagram-style feed cards (clean, rounded, airy) ---------- */
+.post-list { gap: 12px; }
+.post-list .post-card + .post-card::before { content: none; }
+.post-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px 4px; gap: 9px; }
+@media (hover: hover) { .post-card:not(.is-full):hover { background: var(--card); border-color: var(--line-strong); } }
+.post-card.is-full { border: 0; border-radius: 0; padding: 4px 16px 12px; }
+
+.post-head { display: flex; align-items: center; gap: 9px; font-size: 0.78rem; color: var(--ink-faint); }
+.post-head .author { font-weight: 700; font-size: 0.92rem; color: var(--ink); }
+.post-head .post-time { font-size: 0.78rem; color: var(--ink-faint); white-space: nowrap; }
+.post-head .flair { flex: none; }
+.post-head-end { margin-left: auto; display: flex; align-items: center; gap: 6px; flex: none; }
+
+.post-card .post-title { margin-top: 1px; }
+.post-actions { gap: 4px; margin-top: 8px; }
+.post-actions .action { background: transparent; color: var(--ink-faint); height: 34px; padding: 0 8px; }
+.post-actions .action:hover { background: var(--pill); color: var(--ink); }
+.post-actions .action.is-saved { color: var(--up); }

@@ -1,0 +1,24 @@
+# CampusTalk — Saturnalia launch pack (fest build-up + during).
+# Hype / first-timer / crowdsource style — no fabricated lineup or schedule.
+# Student-voice Hinglish, ghost identity. Dates: build-up 15-20 Nov, fest 21-24 Nov.
+# Schedule with:  npm run schedule -- content-saturnalia.txt
+# Shift dates to match the real fest days before you run it.
+
+# ---------- Build-up week (15-20 Nov) ----------
+2026-11-15 19:30 | ghost | events | Saturnalia is almost here — 1st years, ye wala week yaad rahega | Pehla Saturnalia aane wala hai. Jo seniors bol rahe the "wait for Saturnalia" — ab samajh aayega. Kaun-kaun excited?
+2026-11-16 12:30 | ghost | query | Star night lineup kya hai is baar? Koi confirmed info daalo | Har jagah alag naam sun raha hu. Jiske paas pakki info hai please yahan daal do, speculation band karein.
+2026-11-16 21:00 | ghost | events | Freshers' Saturnalia survival guide — seniors apni tips do | 1st years ke liye: kya zaroor karo, kis cheez se bacho, paise kitne rakho, kaunsa din sabse bada. Ek proper guide ban jaaye yahan.
+2026-11-17 15:00 | ghost | memes | 1st year Saturnalia energy vs 4th year "been there done that" energy | Freshers: 3 din pehle se outfit ready. Final years: "chalo thodi der dekh aate hain." Relatable?
+2026-11-17 22:30 | ghost | confessions | Saturnalia crush season officially open | Har saal yahi hota hai — fest ke 4 din mein aadha campus kisi na kisi ko dekh ke set ho jaata hai. This year ka kya plan hai sabka 👀
+2026-11-18 13:00 | ghost | query | Pass / registration ka scene kya hai? Kaise aur kab milega | Outsiders ke liye alag, students ke liye alag? Jisko process pata hai confirm kar do, bahut confusion hai.
+2026-11-18 20:00 | ghost | events | Kaunse events zaroor attend karne chahiye? Ranked list banao | Pronite, star night, EDM, competitions, food stalls — pehli baar wale kahan se shuru karein? Seniors apni top 3 batao.
+2026-11-19 17:30 | ghost | hostel-life | Saturnalia outfit planning — sab kya pehen rahe ho | 4 din, 4 fits ya ek hi mein kaam chala rahe ho? Budget outfit ideas bhi daalo, sabke kaam aayenge.
+2026-11-20 19:00 | ghost | events | Pronite vs Star night — kis din ka sabse zyada wait hai | Har kisi ka ek favourite din hota hai. Poll chalao — konsa din sabse zyada hype karega?
+2026-11-20 23:00 | ghost | confessions | Pehli baar ghar se door, par is baar ghar yaad nahi aa raha — Saturnalia ki wajah se | Teen hafte pehle homesick tha, ab lag raha ye campus apna ho gaya. Weird but nice feeling.
+
+# ---------- During the fest (21-24 Nov) ----------
+2026-11-21 11:00 | ghost | events | SATURNALIA DAY 1 — live thread, apne updates daalo | Kahan kya ho raha, kaunsa stall sahi hai, bheed kahan hai — sab yahan update karte raho. Jo nahi aa paye unke liye bhi.
+2026-11-21 16:00 | ghost | memes | Saturnalia food stall prices be like | Ek samosa = normal din ka 3 guna. Par fest hai, maaf hai. Sabse mehnga cheez kya dikhi aaj?
+2026-11-22 14:00 | ghost | confessions | Kal raat Saturnalia mein dekha tha usko, naam nahi pata 👀 | Blue wali hoodie, DJ ke paas. Agar koi pehchaanta hai... nahi chhodo, bas likhna tha. Fest magic hai.
+2026-11-22 21:30 | ghost | events | Star night HYPE thread — kaun pahunch raha | Jo front mein jagah chahiye, kitne baje nikal rahe ho? Plan yahan banao, saath chalo.
+2026-11-24 20:00 | ghost | events | Saturnalia khatam — ab wali khaali feeling koi samjhega | 4 din poora campus zinda tha, ab wapas routine. Pehla Saturnalia kaisa raha 1st years? Best moment batao.

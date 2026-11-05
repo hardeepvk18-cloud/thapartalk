@@ -1,0 +1,6 @@
+# 5 instant posts — go live right away.  Run:  npm run schedule -- content-now5.txt --past=now
+2026-11-05 10:00 | ghost | confessions | 1st sem lagbhag survive kar liya, ab lagta hai kuch bhi jhel lunga | Shuru mein har hafta "ghar wapas chala jau" feel hota tha. Ab? Thoda proud hu khud pe. Baaki 1st years ka kaisa raha?
+2026-11-05 11:30 | ghost | discussion | Sabse underrated cheez jo 1st year mein koi nahi batata? | Mera: seniors se baat karo, half doubts wahin solve ho jaate hain. Tumhara kya hai?
+2026-11-05 13:00 | ghost | memes | 8 am class ke liye jaagna vs weekend pe khud 7 baje aankh khul jaana | Body ka timing samajh se bahar hai. Relatable?
+2026-11-05 16:00 | ghost | query | Minor / specialization kab aur kaise choose karte hain? 1st year confused | Seniors thoda samjha do — kab decide karna hota hai, CGPA kitni chahiye, worth hai ya nahi.
+2026-11-05 19:00 | ghost | hostel-life | Mess ka best aur worst din — ek line mein batao | Mera best: Sunday. Worst: wo din jab "special" likha ho menu pe. Apna batao.

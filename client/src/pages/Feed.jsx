@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useSession } from '../session.jsx';
@@ -6,7 +6,6 @@ import { PostCard } from '../components/PostCard.jsx';
 import { SortBar } from '../components/SortBar.jsx';
 import { spaceOf } from '../util.js';
 import { Icon } from '../components/Icon.jsx';
-import { VoiceBanner } from '../components/Voice.jsx';
 import { PushPrompt } from '../components/Push.jsx';
 import { SnapStrip } from '../components/Snaps.jsx';
 
@@ -82,15 +81,9 @@ export default function Feed() {
       <SortBar sort={sort} range={range} onChange={(next) => setParams(next.sort === 'top' ? next : { sort: next.sort }, { replace: true })} />
 
       <div className="post-list">
-        {posts.map((p, i) => (
-          <Fragment key={p.id}>
-            <PostCard post={p} />
-            {!space && i === 2 && <VoiceBanner />}
-          </Fragment>
-        ))}
+        {posts.map((p) => <PostCard key={p.id} post={p} />)}
       </div>
 
-      {!space && posts.length > 0 && posts.length < 3 && <VoiceBanner />}
       {!space && <PushPrompt />}
 
       {state === 'loading' && <FeedSkeleton />}

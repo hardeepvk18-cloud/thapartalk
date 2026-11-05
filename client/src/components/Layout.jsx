@@ -78,6 +78,7 @@ function TopBar() {
           <Icon name="search" />
         </NavLink>
         <ThemeToggle />
+        <NavLink to="/submit" className="icon-btn mobile-only" aria-label="Create a post"><Icon name="plus" /></NavLink>
         <NavLink to="/petitions" className="voice-btn desktop-only">
           <Icon name="megaphone" size={18} /> ThaparVoice
         </NavLink>
@@ -227,7 +228,7 @@ function BottomNav() {
     <nav className="bottomnav" aria-label="Main">
       <NavLink to="/" end><Icon name="home" /><span>Home</span></NavLink>
       <NavLink to="/snaps" className="bottomnav-snap"><Icon name="camera" /><span>Snaps</span></NavLink>
-      <NavLink to="/submit" className="bottomnav-create" aria-label="Create a post"><Icon name="plus" size={26} /></NavLink>
+      <NavLink to="/petitions" className="bottomnav-voice"><Icon name="megaphone" /><span>Voice</span></NavLink>
       <NavLink to="/pact" className="bottomnav-pact"><span className="nav-emoji" aria-hidden="true">🧩</span><span>Pact</span></NavLink>
       <NavLink to={`/u/${me.handle}`}><Icon name="user" /><span>You</span></NavLink>
     </nav>

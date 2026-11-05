@@ -1,0 +1,36 @@
+# CampusTalk — BREAK launch pack (first years, 5-14 Nov).
+# Drips daily so the feed stays fresh over the holidays and bridges to campus-return (~15) + Saturnalia (21).
+# Student-voice Hinglish, ghost identity. First few are back-dated so they go live immediately.
+# Run:  npm run schedule -- content-break.txt --past=now
+#   (--past=now posts the already-passed lines right away; future lines auto-publish on their date.)
+
+# ---------- Go live now (5 Nov) ----------
+2026-11-05 14:00 | ghost | confessions | Ghar pe break, par campus weirdly miss ho raha hai | Teen mahine pehle ghar jaane ke liye marr raha tha, ab 5 din mein hi hostel ke dost yaad aa rahe. Normal hai na?
+2026-11-05 18:30 | ghost | memes | Break pe ghar: Day 1 vs Day 5 | Day 1: "aaram karunga, ghar ka khana." Day 5: "yaar wapas kab jaana hai." Relatable 1st years?
+2026-11-05 21:30 | ghost | discussion | 1st years — break mein kya kar rahe ho? Padhai ya pura chill | Honest batao. Koi DSA start kar raha, koi sirf so raha. Peer pressure check karne aaya hu.
+
+# ---------- 6 Nov ----------
+2026-11-06 12:00 | ghost | query | Branch change ke liye 1st year CGPA realistically kitni chahiye? | COE/CSE ke liye kitne pe ho jaata hai? Jinhone kiya hai please batao, ghar baithe tension ho rahi.
+2026-11-06 20:00 | ghost | confessions | Ghar ka khana > mess, par hostel ke dost > sab kuch | Ye realization break pe hi hoti hai har saal. 1st sem mein hi ye log family jaise ho gaye.
+
+# ---------- 7 Nov ----------
+2026-11-07 13:30 | ghost | academics | Break ke baad ESTs aa rahe — kaun ab se padh raha, kaun last-week wala | Honest poll. Main abhi tak kholi bhi nahi books. Koi saath mein shuru karein?
+2026-11-07 21:00 | ghost | memes | Relatives on break: "beta kitne number aaye?" | 1st year engineering: 😭. Kaise samjhayein inhe relative grading kya hoti hai.
+
+# ---------- 8 Nov ----------
+2026-11-08 15:00 | ghost | events | Saturnalia aa raha hai wapas jaate hi — pehla fest, kitne excited? | Seniors bol rahe the "wait for Saturnalia." Ab wo time aane wala. 1st years kitna hype kar rahe?
+2026-11-08 22:00 | ghost | discussion | Societies/clubs 2nd sem mein bhi join kar sakte hain? 1st mein miss kar diya | Bahut log bolte 1st sem chance nikal gaya. Kya 2nd sem mein bhi recruit karte hain? Jinhone kiya batao.
+
+# ---------- 9 Nov ----------
+2026-11-09 14:00 | ghost | hostel-life | Break ke baad roommate se wapas milna — excited ya thodi tension | Adjust ho gaya tha ab, par ek break ne sab reset kar diya lagta. Baaki logon ka kaisa scene hai?
+2026-11-09 20:30 | ghost | query | C / DSA break mein start karu ya campus jaa ke? Kahan se shuru | 1st year hu, sab bol rahe jaldi shuru karo. Par ghar pe motivation zero. Realistic advice do.
+
+# ---------- 10 Nov ----------
+2026-11-10 16:00 | ghost | confessions | Pehla sem lagbhag khatam, aur ab jaa ke lagta hai yahan ka ho gaya hu | Shuru mein lagta tha galti ho gayi ye college choose karke. Ab wapas jaane ka mann kar raha. Funny how it changes.
+2026-11-10 21:30 | ghost | memes | Break ka plan: "productive banunga." Reality: reels + neend | Ek bhi productive kaam kiya kisi ne? Main to haar gaya.
+
+# ---------- 11-14 Nov (bridge to return + Saturnalia) ----------
+2026-11-11 19:00 | ghost | discussion | 1st sem mein jo seekha — ek advice jo apne aane wale juniors ko doge | Thoda jaldi hai, par sochne layak hai. Mera: attendance seriously lo, baaki manage ho jaata hai.
+2026-11-12 18:00 | ghost | events | Saturnalia outfit/plan abhi se soch raha hu — normal hai na? | Pehla fest hai, excited hu. 4 din, kya plan sabka? Budget outfit ideas bhi do.
+2026-11-13 20:00 | ghost | query | Campus wapas kab aa rahe sab? Jaldi aaun ya last din | Saturnalia se pehle settle hona chahta hu. Zyadatar log kab tak aa jaate hain?
+2026-11-14 21:00 | ghost | events | Kal/parso wapas campus — Saturnalia week shuru, let's go | Break khatam hone ka dukh < Saturnalia ka excitement. Kaun-kaun pahunch raha hai?

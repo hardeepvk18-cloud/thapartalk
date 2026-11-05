@@ -89,12 +89,6 @@ export default function Login() {
               : `Enter the 6-digit code we sent to ${email}.`}
           </p>
 
-          {stats?.ogLeft > 0 && step === 'email' && (
-            <p className="og-countdown">
-              <span className="badge badge-og">OG</span>
-              <span><strong>{stats.ogLeft}</strong> of {stats.ogLimit} founding-member badges left.</span>
-            </p>
-          )}
 
           {step === 'email' ? (
             <form className="login-form" onSubmit={requestCode}>

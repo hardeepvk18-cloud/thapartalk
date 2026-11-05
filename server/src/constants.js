@@ -178,4 +178,7 @@ export const PACT_QUESTIONS = [
 ];
 
 export const PACT_MATCHES_PER_PERSON = 3;
+// Asymmetric caps for skewed gender ratios: the scarcer side (women) holds more matches so more men get one.
+export const PACT_MAX_WOMEN = 6;
+export const PACT_MAX_MEN = 3;
 export const PACT_REVEAL_HOUR_IST = 20; // results go out at 8 pm on the 1st

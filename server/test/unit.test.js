@@ -337,14 +337,15 @@ test('pact: both people must be looking for each other, and year preference is r
   assert.equal(eligible(a, { ...b, year: '2nd year', yearPref: 'near' }), true);
 });
 
-test('pact: everyone gets at most three matches, best first, and nobody matchable is left out', () => {
-  const men = Array.from({ length: 5 }, (_, i) => sub(`m${i}`, 'man', 'women', same(1 + (i % 5))));
-  const women = Array.from({ length: 5 }, (_, i) => sub(`w${i}`, 'woman', 'men', same(1 + (i % 5))));
+test('pact: skewed ratio — men stay capped, women absorb more, nobody matchable is left out', () => {
+  const men = Array.from({ length: 8 }, (_, i) => sub(`m${i}`, 'man', 'women', same(1 + (i % 5))));
+  const women = Array.from({ length: 3 }, (_, i) => sub(`w${i}`, 'woman', 'men', same(1 + (i % 5))));
   const pairs = buildPairs([...men, ...women]);
   const count = new Map();
   for (const p of pairs) for (const u of [p.a.user, p.b.user]) count.set(u, (count.get(u) || 0) + 1);
+  const byUser = new Map([...men, ...women].map((s) => [s.user, s]));
   for (const s of [...men, ...women]) assert.ok((count.get(s.user) || 0) >= 1, `${s.user} matched`);
-  assert.ok([...count.values()].every((n) => n <= 4));
+  for (const [u, c] of count) if (byUser.get(u).gender === 'man') assert.ok(c <= 4, `${u} (man) stays capped`);
   assert.ok(pairs.some((p) => p.score === 100), 'identical answers pair up');
 });
 

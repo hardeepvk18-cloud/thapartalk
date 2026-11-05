@@ -2,7 +2,7 @@
 //   The form for cycle "2026-10" is open for all of October (IST); results go out on 1 November
 //   at 8 pm. Everyone gets up to three matches, each with a compatibility % and a per-category
 //   breakdown. Contact details appear only when both people press Connect.
-import { PACT_CATEGORIES, PACT_QUESTIONS, PACT_MATCHES_PER_PERSON, PACT_REVEAL_HOUR_IST, YEARS } from '../constants.js';
+import { PACT_CATEGORIES, PACT_QUESTIONS, PACT_MAX_WOMEN, PACT_MAX_MEN, PACT_REVEAL_HOUR_IST, YEARS } from '../constants.js';
 import { PactCycle, PactSubmission, PactMatch } from '../models/Pact.js';
 import { notify } from './notify.js';
 import { istDay } from './campus.js';
@@ -58,7 +58,10 @@ export function compatibility(a, b) {
  * fewer than the maximum. Then anyone still without a match gets their single best option,
  * even if that person already has three, so nobody who could be matched is left out.
  */
-export function buildPairs(subs, max = PACT_MATCHES_PER_PERSON) {
+export function buildPairs(subs) {
+  // Girls are usually far fewer, so a symmetric cap leaves most boys with no match. Letting the
+  // scarcer side hold more matches spreads them across more boys, so many more boys get at least one.
+  const capOf = (s) => (s.gender === 'woman' ? PACT_MAX_WOMEN : PACT_MAX_MEN);
   const pairs = [];
   for (let i = 0; i < subs.length; i += 1) {
     for (let j = i + 1; j < subs.length; j += 1) {
@@ -72,7 +75,7 @@ export function buildPairs(subs, max = PACT_MATCHES_PER_PERSON) {
   const kept = [];
   const used = new Set();
   for (const p of pairs) {
-    if (n(p.a) < max && n(p.b) < max) {
+    if (n(p.a) < capOf(p.a) && n(p.b) < capOf(p.b)) {
       kept.push(p);
       used.add(p);
       bump(p.a);

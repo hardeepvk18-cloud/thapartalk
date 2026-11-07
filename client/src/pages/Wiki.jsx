@@ -31,7 +31,7 @@ export function WikiIndex() {
   const { me } = useSession();
   const navigate = useNavigate();
   const [pages, setPages] = useState(null);
-  const isMod = ['mod', 'admin'].includes(me.role);
+  const isMod = me && ['mod', 'admin'].includes(me.role);
   useEffect(() => {
     api('/wiki').then((r) => setPages(r.pages)).catch(() => setPages([]));
   }, []);
@@ -75,7 +75,7 @@ export function WikiPage() {
   const { slug } = useParams();
   const { me } = useSession();
   const toast = useToast();
-  const isMod = ['mod', 'admin'].includes(me.role);
+  const isMod = me && ['mod', 'admin'].includes(me.role);
   const startEditing = new URLSearchParams(window.location.search).get('edit') === '1';
   const [page, setPage] = useState(null);
   const [missing, setMissing] = useState(false);

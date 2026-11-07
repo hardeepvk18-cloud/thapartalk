@@ -7,12 +7,12 @@ import { requireAuth, requireMod } from '../middleware/auth.js';
 const router = Router();
 const slugSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9-]{2,40}$/, 'Use 2-40 lowercase letters, numbers or dashes');
 
-router.get('/', requireAuth, async (req, res) => {
+router.get('/', async (req, res) => {
   const pages = await WikiPage.find({}, { slug: 1, title: 1, updatedAt: 1 }).sort({ title: 1 }).lean();
   res.json({ pages: pages.map((p) => ({ slug: p.slug, title: p.title, updatedAt: p.updatedAt })) });
 });
 
-router.get('/:slug', requireAuth, async (req, res) => {
+router.get('/:slug', async (req, res) => {
   const page = await WikiPage.findOne({ slug: String(req.params.slug) }).lean();
   if (!page) throw new HttpError(404, 'No wiki page with that name');
   res.json({ page: { slug: page.slug, title: page.title, body: page.body, updatedBy: page.updatedBy, updatedAt: page.updatedAt } });

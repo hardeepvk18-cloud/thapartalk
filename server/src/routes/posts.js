@@ -39,7 +39,7 @@ const feedSchema = z.object({
 
 const SINCE_MS = { day: 864e5, week: 7 * 864e5, month: 30 * 864e5 };
 
-router.get('/', requireAuth, async (req, res) => {
+router.get('/', async (req, res) => {
   const q = feedSchema.parse(req.query);
   const filter = { status: 'live' };
   if (q.space) filter.space = q.space;
@@ -78,7 +78,7 @@ router.get('/', requireAuth, async (req, res) => {
 
 // ---------- Search ----------
 
-router.get('/search', requireAuth, async (req, res) => {
+router.get('/search', async (req, res) => {
   const q = z
     .object({ q: z.string().trim().min(2, 'Type at least 2 characters').max(100), space: z.string().max(40).optional() })
     .parse(req.query);
@@ -113,7 +113,7 @@ router.post('/:id/save', requireMember, async (req, res) => {
 
 // ---------- Single post ----------
 
-router.get('/:id', requireAuth, async (req, res) => {
+router.get('/:id', async (req, res) => {
   const post = await Post.findById(assertObjectId(req.params.id, 'post')).populate('author');
   if (!post) throw new HttpError(404, "That post doesn't exist");
   if (post.status === 'held' && !isAuthor(post, req.user) && !isMod(req.user)) {
@@ -210,16 +210,19 @@ router.post('/:id/poll-vote', requireMember, async (req, res) => {
 
 // ---------- Comments ----------
 
-router.get('/:id/comments', requireAuth, async (req, res) => {
+router.get('/:id/comments', async (req, res) => {
   const postId = assertObjectId(req.params.id, 'post');
   const post = await Post.findById(postId);
   if (!post) throw new HttpError(404, "That post doesn't exist");
 
   const filter = { post: postId };
-  if (!isMod(req.user)) filter.$or = [{ status: { $ne: 'held' } }, { author: req.user._id }];
+  // Guests and ordinary members don't see held comments; a member still sees their own.
+  if (!isMod(req.user)) filter.$or = [{ status: { $ne: 'held' } }, ...(req.user ? [{ author: req.user._id }] : [])];
   const comments = await Comment.find(filter).sort({ path: 1 }).limit(2000).populate('author');
 
-  const votes = await Vote.find({ user: req.user._id, target: { $in: comments.map((c) => c._id) } }, { target: 1, value: 1 }).lean();
+  const votes = req.user
+    ? await Vote.find({ user: req.user._id, target: { $in: comments.map((c) => c._id) } }, { target: 1, value: 1 }).lean()
+    : [];
   const voteMap = new Map(votes.map((v) => [String(v.target), v.value]));
   res.json({
     comments: comments.map((c) => serializeComment(c, { viewer: req.user, post, myVote: voteMap.get(String(c._id)) || 0 })),

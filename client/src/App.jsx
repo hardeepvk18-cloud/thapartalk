@@ -49,6 +49,16 @@ const Grievance = lazy(() => import('./pages/Legal.jsx').then((m) => ({ default:
 const WikiIndex = lazy(() => import('./pages/Wiki.jsx').then((m) => ({ default: m.WikiIndex })));
 const WikiPage = lazy(() => import('./pages/Wiki.jsx').then((m) => ({ default: m.WikiPage })));
 
+/** Wraps a route that needs an account: guests are sent to login, keeping the page they wanted. */
+function Gate({ children, need }) {
+  const { me } = useSession();
+  const routerLocation = useLocation();
+  if (!me) return <Navigate to={`${routerLocation.pathname}?login=1`} replace />;
+  if (need === 'mod' && !['mod', 'admin'].includes(me.role)) return <Navigate to="/" replace />;
+  if (need === 'admin' && me.role !== 'admin') return <Navigate to="/" replace />;
+  return children;
+}
+
 export default function App() {
   const { me, meta, error, retry } = useSession();
   const routerLocation = useLocation();
@@ -62,30 +72,14 @@ export default function App() {
     );
   }
   if (me === undefined || !meta) return <div className="splash" role="status" aria-label="Loading" />;
+  // A logged-out visitor who explicitly chose to log in (clicked a "log in" button, which adds
+  // ?login=1) sees the login screen. Otherwise they browse the whole site read-only, inside the
+  // normal app shell, and are sent to login only when they try to post, vote, comment or join.
   if (!me) {
     const wantsLogin = new URLSearchParams(routerLocation.search).has('login');
-    if (PUBLIC_PATH.test(routerLocation.pathname) && !wantsLogin) {
-      return (
-        <PublicShell>
-          <Suspense fallback={<div className="empty" role="status">Loading…</div>}>
-            <Routes>
-              <Route path="/privacy" element={<Privacy />} />
-          <Route path="/terms" element={<Terms />} />
-          <Route path="/grievance" element={<Grievance />} />
-          <Route path="/petitions" element={<PetitionList />} />
-              <Route path="/petitions/verify/:code" element={<VerifyPetition />} />
-              <Route path="/petitions/:id" element={<PetitionPage />} />
-              <Route path="/privacy" element={<Privacy />} />
-              <Route path="/terms" element={<Terms />} />
-              <Route path="/grievance" element={<Grievance />} />
-            </Routes>
-          </Suspense>
-        </PublicShell>
-      );
-    }
-    return <Login />;
+    if (wantsLogin) return <Login />;
   }
-  if (!me.onboarded) {
+  if (me && !me.onboarded) {
     // The onboarding checkbox links to the terms and privacy pages; they must open before onboarding is done.
     if (/^\/(privacy|terms|grievance)\/?$/.test(routerLocation.pathname)) {
       return (
@@ -110,21 +104,21 @@ export default function App() {
           <Route path="/" element={<Feed />} />
           <Route path="/s/:slug" element={<Feed />} />
           <Route path="/p/:id" element={<PostPage />} />
-          <Route path="/submit" element={<CreatePost />} />
+          <Route path="/submit" element={<Gate><CreatePost /></Gate>} />
           <Route path="/spaces" element={<Spaces />} />
-          <Route path="/notifications" element={<Notifications />} />
+          <Route path="/notifications" element={<Gate><Notifications /></Gate>} />
           <Route path="/u/:handle" element={<Profile />} />
-          <Route path="/me" element={<Navigate to={`/u/${me.handle}`} replace />} />
-          <Route path="/mod" element={<ModQueue />} />
+          <Route path="/me" element={me ? <Navigate to={`/u/${me.handle}`} replace /> : <Gate />} />
+          <Route path="/mod" element={<Gate need="mod"><ModQueue /></Gate>} />
           <Route path="/modlog" element={<ModLog />} />
-          <Route path="/admin" element={<Admin />} />
+          <Route path="/admin" element={<Gate need="admin"><Admin /></Gate>} />
           <Route path="/pact" element={<Pact />} />
           <Route path="/snaps" element={<SnapsPage />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/grievance" element={<Grievance />} />
           <Route path="/petitions" element={<PetitionList />} />
-          <Route path="/petitions/new" element={<NewPetition />} />
+          <Route path="/petitions/new" element={<Gate><NewPetition /></Gate>} />
           <Route path="/petitions/verify/:code" element={<VerifyPetition />} />
           <Route path="/petitions/:id" element={<PetitionPage />} />
           <Route path="/rules" element={<Rules />} />

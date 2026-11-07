@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
-import { useSession } from '../session.jsx';
+import { useSession, useAskToLogin } from '../session.jsx';
 import { timeAgo } from '../util.js';
 import { Avatar } from './Avatar.jsx';
 import { Dialog } from './Dialog.jsx';
@@ -80,17 +80,20 @@ function AddTile({ onClick, big = false }) {
 /** Home-feed section: today's snaps as tiles, newest first, plus a tile to add yours. */
 export function SnapStrip() {
   const { me } = useSession();
+  const askToLogin = useAskToLogin();
   const [data, setData, load] = useSnaps();
   const [viewing, setViewing] = useState(null); // { list, start }
   const [adding, setAdding] = useState(false);
+  const startAdd = () => (me ? setAdding(true) : askToLogin());
 
-  if (!data || !me?.onboarded) return null;
+  // Guests see the strip too (so the feed feels alive); adding a snap prompts login.
+  if (!data) return null;
   const { snaps, highlights = [], hours } = data;
   const unseen = snaps.filter((s) => !s.seen && !s.mine).length;
   const liveIds = new Set(snaps.map((s) => s.id));
   const extra = highlights.filter((s) => !liveIds.has(s.id));
   const newestFirst = [...snaps].reverse();
-  const open = (list, id) => setViewing({ list, start: list.findIndex((x) => x.id === id) });
+  const open = (list, id) => (me ? setViewing({ list, start: list.findIndex((x) => x.id === id) }) : askToLogin());
 
   return (
     <section className="snap-section" aria-labelledby="snap-title">
@@ -101,7 +104,7 @@ export function SnapStrip() {
         <Link to="/snaps" className="snap-seeall">See all{snaps.length ? ` ${snaps.length}` : ''}</Link>
       </header>
       {snaps.length === 0 && extra.length === 0 ? (
-        <button type="button" className="snap-empty-row" onClick={() => setAdding(true)}>
+        <button type="button" className="snap-empty-row" onClick={startAdd}>
           <span className="grow">Be the first to post what’s happening on campus — gone in {lifeText(hours)}.</span>
           <span className="snap-empty-add"><Icon name="plus" size={16} /> Add</span>
         </button>
@@ -113,7 +116,7 @@ export function SnapStrip() {
               : `You’re all caught up. Snaps stay up for ${lifeText(hours)}.`}
           </p>
           <div className="snap-tiles">
-            <AddTile onClick={() => setAdding(true)} />
+            <AddTile onClick={startAdd} />
             {newestFirst.slice(0, 12).map((s) => (
               <SnapTile key={s.id} snap={s} onOpen={() => open(snaps, s.id)} />
             ))}
@@ -153,14 +156,17 @@ export function SnapStrip() {
 
 /** /snaps: everything live on campus right now, plus Highlights. */
 export function SnapsPage() {
+  const { me } = useSession();
+  const askToLogin = useAskToLogin();
   const [data, setData, load] = useSnaps();
   const [viewing, setViewing] = useState(null); // { list, start }
   const [adding, setAdding] = useState(false);
+  const startAdd = () => (me ? setAdding(true) : askToLogin());
   if (!data) return <p className="empty" role="status">Loading…</p>;
   const { snaps, highlights = [], hours } = data;
   const newestFirst = [...snaps].reverse();
   const unseenStart = snaps.findIndex((s) => !s.seen && !s.mine);
-  const open = (list, id) => setViewing({ list, start: list.findIndex((x) => x.id === id) });
+  const open = (list, id) => (me ? setViewing({ list, start: list.findIndex((x) => x.id === id) }) : askToLogin());
 
   return (
     <div className="page snaps-page">
@@ -170,9 +176,9 @@ export function SnapsPage() {
           <p>What’s happening on campus right now: library at 2 am, the canteen line, fest prep. Every snap disappears after {lifeText(hours)}.</p>
         </div>
         <div className="snaps-hero-actions">
-          <button type="button" className="btn btn-snap" onClick={() => setAdding(true)}><Icon name="plus" size={18} /> Add snap</button>
+          <button type="button" className="btn btn-snap" onClick={startAdd}><Icon name="plus" size={18} /> Add snap</button>
           {snaps.length > 0 && (
-            <button type="button" className="btn btn-quiet snaps-play" onClick={() => setViewing({ list: snaps, start: unseenStart >= 0 ? unseenStart : 0 })}>
+            <button type="button" className="btn btn-quiet snaps-play" onClick={() => (me ? setViewing({ list: snaps, start: unseenStart >= 0 ? unseenStart : 0 }) : askToLogin())}>
               ▶ {unseenStart >= 0 ? 'Watch new' : 'Watch all'}
             </button>
           )}
@@ -196,7 +202,7 @@ export function SnapsPage() {
         </div>
       ) : (
         <div className="snaps-grid">
-          <AddTile big onClick={() => setAdding(true)} />
+          <AddTile big onClick={startAdd} />
           {newestFirst.map((s) => (
             <SnapTile key={s.id} big snap={s} onOpen={() => open(snaps, s.id)} />
           ))}
@@ -357,6 +363,7 @@ function SnapComposer({ left, hours, onClose, onPosted }) {
 
 function SnapViewer({ snaps, start = null, canHighlight = false, onChange, onClose }) {
   const { me } = useSession();
+  const askToLogin = useAskToLogin();
   const toast = useToast();
   const first = start ?? Math.max(0, snaps.findIndex((s) => !s.seen && !s.mine));
   const [index, setIndex] = useState(Math.min(first, snaps.length - 1));
@@ -435,6 +442,7 @@ function SnapViewer({ snaps, start = null, canHighlight = false, onChange, onClo
   };
 
   async function react(key) {
+    if (!me) return askToLogin();
     try {
       const r = await api(`/snaps/${snap.id}/react`, { method: 'POST', body: { reaction: snap.myReaction === key ? null : key } });
       replace({ ...r.snap, seen: true });
@@ -475,7 +483,7 @@ function SnapViewer({ snaps, start = null, canHighlight = false, onChange, onClo
     }
   }
 
-  const isMod = ['mod', 'admin'].includes(me.role);
+  const isMod = me && ['mod', 'admin'].includes(me.role);
 
   return createPortal(
     <div className="snap-viewer" role="dialog" aria-modal="true" aria-label="Campus snaps">

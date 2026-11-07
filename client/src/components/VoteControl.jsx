@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
+import { useSession, useAskToLogin } from '../session.jsx';
 import { compact } from '../util.js';
 import { Icon } from './Icon.jsx';
 import { useToast } from './Toast.jsx';
 
 export function VoteControl({ targetType, item, size = 16 }) {
   const toast = useToast();
+  const { me } = useSession();
+  const askToLogin = useAskToLogin();
   const [state, setState] = useState({ score: item.score, myVote: item.myVote });
   const [bump, setBump] = useState(0);
 
@@ -14,6 +17,7 @@ export function VoteControl({ targetType, item, size = 16 }) {
   const disabled = item.status !== 'live';
 
   async function vote(value) {
+    if (!me) return askToLogin();
     const next = state.myVote === value ? 0 : value;
     const prev = state;
     // Optimistic: update now, reconcile with the server's count, roll back on failure.

@@ -52,23 +52,31 @@ function serializeSnap(snap, { viewer, seen } = {}) {
 }
 
 /** Today's live snaps, oldest first (story order), with what this viewer has already watched. */
-router.get('/', requireAuth, async (req, res) => {
+router.get('/', async (req, res) => {
   const now = new Date();
   const [snaps, highlights] = await Promise.all([
     Snap.find(live(now)).sort({ createdAt: 1 }).limit(200).populate('author', AUTHOR_FIELDS),
     Snap.find({ ...visible(now), highlighted: true }).sort({ createdAt: -1 }).limit(30).populate('author', AUTHOR_FIELDS),
   ]);
-  const ids = [...snaps, ...highlights].map((s) => s._id);
-  const seenRows = await SnapSeen.find({ user: req.user._id, snap: { $in: ids } }).lean();
-  const seen = new Map(seenRows.map((r) => [String(r.snap), r]));
-  const postedToday = await Snap.countDocuments({ author: req.user._id, createdAt: { $gt: new Date(Date.now() - DAY_MS) } });
+  // Guests can watch snaps; only logged-in users have seen-state, a daily quota or highlight powers.
+  const seen = new Map();
+  let left = SNAPS_PER_DAY;
+  let canHighlight = false;
+  if (req.user) {
+    const ids = [...snaps, ...highlights].map((s) => s._id);
+    const seenRows = await SnapSeen.find({ user: req.user._id, snap: { $in: ids } }).lean();
+    for (const r of seenRows) seen.set(String(r.snap), r);
+    const postedToday = await Snap.countDocuments({ author: req.user._id, createdAt: { $gt: new Date(Date.now() - DAY_MS) } });
+    left = Math.max(0, SNAPS_PER_DAY - postedToday);
+    canHighlight = req.user.role === 'admin';
+  }
   const out = (s) => serializeSnap(s, { viewer: req.user, seen: seen.get(String(s._id)) });
   res.json({
     snaps: snaps.map(out),
     highlights: highlights.map(out),
-    left: Math.max(0, SNAPS_PER_DAY - postedToday),
+    left,
     hours: config.snapHours,
-    canHighlight: req.user.role === 'admin',
+    canHighlight,
   });
 });
 

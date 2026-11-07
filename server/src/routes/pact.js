@@ -42,19 +42,33 @@ async function matchesFor(user, cycleId) {
   });
 }
 
-router.get('/', requireAuth, async (req, res) => {
+router.get('/', async (req, res) => {
   const cycleId = cycleIdFor();
-  const [mine, last, lastRevealed] = await Promise.all([
+  const [lastRevealed, current] = await Promise.all([
+    PactCycle.findOne({ status: 'revealed' }).sort({ _id: -1 }).lean(),
+    PactCycle.findById(cycleId).lean(),
+  ]);
+  // Prefer the cycle's stored reveal date (an admin can set it per round); fall back to the default.
+  const revealAt = current?.revealAt || revealAtFor(cycleId);
+  const base = { cycle: { id: cycleId, revealAt }, questions: PACT_QUESTIONS, categories: PACT_CATEGORIES, years: YEARS };
+
+  // Guests can see the round and its reveal date, but have no answers or matches of their own.
+  if (!req.user) {
+    return res.json({
+      ...base,
+      joined: false,
+      answers: null,
+      results: lastRevealed ? { cycle: lastRevealed._id, revealedAt: lastRevealed.matchedAt, matches: [] } : null,
+    });
+  }
+
+  const [mine, last] = await Promise.all([
     PactSubmission.findOne({ cycle: cycleId, user: req.user._id }).lean(),
     PactSubmission.findOne({ user: req.user._id }).sort({ createdAt: -1 }).lean(),
-    PactCycle.findOne({ status: 'revealed' }).sort({ _id: -1 }).lean(),
   ]);
   const pick = (s) => s && { gender: s.gender, lookingFor: s.lookingFor, year: s.year, yearPref: s.yearPref, instagram: s.instagram, answers: s.answers };
   res.json({
-    cycle: { id: cycleId, revealAt: revealAtFor(cycleId) },
-    questions: PACT_QUESTIONS,
-    categories: PACT_CATEGORIES,
-    years: YEARS,
+    ...base,
     joined: !!mine,
     // This month's answers, or last month's to pre-fill the form.
     answers: pick(mine) || pick(last) || null,

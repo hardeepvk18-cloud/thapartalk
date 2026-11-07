@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api.js';
-import { useSession } from '../session.jsx';
+import { useSession, useAskToLogin } from '../session.jsx';
 import { timeAgo } from '../util.js';
 import { Icon } from '../components/Icon.jsx';
 import { AutomodNotice } from '../components/GhostToggle.jsx';
@@ -25,12 +25,6 @@ const UPDATE_LABEL = {
   resolved: 'Resolved',
   update: 'Update',
 };
-
-/** Sends a logged-out visitor to the login screen without losing the page they're on. */
-export function useAskToLogin() {
-  const navigate = useNavigate();
-  return () => navigate(`${location.pathname}?login=1`);
-}
 
 // ---------- List ----------
 

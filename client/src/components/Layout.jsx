@@ -9,6 +9,7 @@ import { InviteCard, LeaderboardPanel, StreakChip } from './Campus.jsx';
 import { ThemeToggle } from './Theme.jsx';
 import { VoicePanel } from './Voice.jsx';
 import { InstallPrompt, InstallLink, InstallIcon } from './Install.jsx';
+import { GuestMeter } from './GuestMeter.jsx';
 
 export function Brand({ size = 26 }) {
   const { meta } = useSession();
@@ -50,6 +51,7 @@ function UnreadDot() {
 export function Layout({ children }) {
   useUnreadPolling();
   const { pathname } = useLocation();
+  const { me } = useSession();
   return (
     <div className="app">
       <a href="#main" className="skip-link">Skip to content</a>
@@ -61,6 +63,7 @@ export function Layout({ children }) {
       </div>
       <BottomNav />
       <InstallPrompt />
+      {!me && <GuestMeter />}
     </div>
   );
 }
@@ -73,7 +76,7 @@ function TopBar() {
       <SearchBox />
       <div className="topbar-actions">
         <InstallIcon />
-        <span className="desktop-only"><StreakChip /></span>
+        {me && <span className="desktop-only"><StreakChip /></span>}
         <NavLink to="/search" className="icon-btn mobile-only" aria-label="Search">
           <Icon name="search" />
         </NavLink>
@@ -85,13 +88,19 @@ function TopBar() {
         <Link to="/submit" className="btn btn-ghost desktop-only">
           <Icon name="plus" size={20} /> Create
         </Link>
-        <NavLink to="/notifications" className="icon-btn bell" aria-label="Notifications">
-          <Icon name="bell" />
-          <UnreadDot />
-        </NavLink>
-        <Link to={`/u/${me.handle}`} className="topbar-me desktop-only" aria-label="Your profile" title={`${me.handle} · ${me.karma} karma`}>
-          <Avatar seed={me.avatarSeed} size={32} />
-        </Link>
+        {me ? (
+          <>
+            <NavLink to="/notifications" className="icon-btn bell" aria-label="Notifications">
+              <Icon name="bell" />
+              <UnreadDot />
+            </NavLink>
+            <Link to={`/u/${me.handle}`} className="topbar-me desktop-only" aria-label="Your profile" title={`${me.handle} · ${me.karma} karma`}>
+              <Avatar seed={me.avatarSeed} size={32} />
+            </Link>
+          </>
+        ) : (
+          <Link to="/?login=1" className="btn btn-primary btn-sm">Log in</Link>
+        )}
       </div>
     </header>
   );
@@ -123,9 +132,12 @@ function SearchBox() {
 
 function LeftRail() {
   const { me, meta } = useSession();
-  const isMod = ['mod', 'admin'].includes(me.role);
+  const isMod = me && ['mod', 'admin'].includes(me.role);
   return (
     <nav className="rail rail-left" aria-label="Main">
+      {!me && (
+        <Link to="/?login=1" className="btn btn-primary btn-block rail-login">Log in or sign up</Link>
+      )}
       <ul className="nav-list">
         <li><NavLink to="/" end><Icon name="home" /> Home</NavLink></li>
         <li>
@@ -142,7 +154,7 @@ function LeftRail() {
         <li><NavLink to="/wiki"><Icon name="book" /> Wiki &amp; FAQ</NavLink></li>
         <li><NavLink to="/notifications"><Icon name="bell" /> Notifications <UnreadDot /></NavLink></li>
         {isMod && <li><NavLink to="/mod"><Icon name="shield" /> Mod queue</NavLink></li>}
-        {me.role === 'admin' && <li><NavLink to="/admin"><Icon name="plus" /> Post &amp; schedule</NavLink></li>}
+        {me?.role === 'admin' && <li><NavLink to="/admin"><Icon name="plus" /> Post &amp; schedule</NavLink></li>}
         <li><InstallLink /></li>
       </ul>
       <details className="rail-section" open>
@@ -230,7 +242,11 @@ function BottomNav() {
       <NavLink to="/snaps" className="bottomnav-snap"><Icon name="camera" /><span>Snaps</span></NavLink>
       <NavLink to="/petitions" className="bottomnav-voice"><Icon name="megaphone" /><span>Voice</span></NavLink>
       <NavLink to="/pact" className="bottomnav-pact"><span className="nav-emoji" aria-hidden="true">🧩</span><span>Pact</span></NavLink>
-      <NavLink to={`/u/${me.handle}`}><Icon name="user" /><span>You</span></NavLink>
+      {me ? (
+        <NavLink to={`/u/${me.handle}`}><Icon name="user" /><span>You</span></NavLink>
+      ) : (
+        <Link to="/?login=1"><Icon name="user" /><span>Log in</span></Link>
+      )}
     </nav>
   );
 }

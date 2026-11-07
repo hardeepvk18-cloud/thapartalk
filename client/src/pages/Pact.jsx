@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
-import { useSession } from '../session.jsx';
+import { useSession, useAskToLogin } from '../session.jsx';
 import { Avatar } from '../components/Avatar.jsx';
 import { useToast } from '../components/Toast.jsx';
 
@@ -18,6 +18,8 @@ function daysLeft(d) {
 }
 
 export default function Pact() {
+  const { me } = useSession();
+  const askToLogin = useAskToLogin();
   const [data, setData] = useState(null);
   const [editing, setEditing] = useState(false);
   const load = () => api('/pact').then(setData).catch(() => setData({ error: true }));
@@ -59,7 +61,7 @@ export default function Pact() {
             <LeaveButton onLeft={load} />
           </div>
         </section>
-      ) : (
+      ) : me ? (
         <PactForm
           data={data}
           onDone={() => {
@@ -67,6 +69,14 @@ export default function Pact() {
             load();
           }}
         />
+      ) : (
+        <section className="card pact-join-guest">
+          <h2>Join this month’s Pact</h2>
+          <p className="muted">
+            Log in with your Thapar ID to answer the 20 questions. You’ll get your closest matches on {revealText(data.cycle.revealAt)}.
+          </p>
+          <button type="button" className="btn btn-primary btn-lg" onClick={askToLogin}>Log in to join</button>
+        </section>
       )}
 
       <details className="card pact-how">

@@ -13,7 +13,9 @@
     "set-role": "node src/scripts/set-role.js",
     "seed:demo": "node src/scripts/seed-demo.js",
     "vapid": "node src/scripts/vapid.js",
-    "schedule": "node src/scripts/schedule-file.js"
+    "schedule": "node src/scripts/schedule-file.js",
+    "petition:del": "node src/scripts/delete-petition.js",
+    "pact:reveal": "node src/scripts/set-pact-reveal.js"
   },
   "keywords": [],
   "author": "",

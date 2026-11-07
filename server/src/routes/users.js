@@ -52,7 +52,7 @@ router.patch('/me', requireAuth, async (req, res) => {
   res.json({ user: serializeMe(user) });
 });
 
-router.get('/:handle', requireAuth, async (req, res) => {
+router.get('/:handle', async (req, res) => {
   const user = await User.findOne({ handleLower: String(req.params.handle).toLowerCase() });
   if (!user) throw new HttpError(404, 'No one with that handle');
   // Ghost posts are excluded — listing them here would unmask them.

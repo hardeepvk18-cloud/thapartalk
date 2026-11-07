@@ -12,13 +12,13 @@ export default function Profile() {
   const { me } = useSession();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
-  const isMe = me.handle.toLowerCase() === handle.toLowerCase();
+  const isMe = !!me && me.handle.toLowerCase() === handle.toLowerCase();
 
   useEffect(() => {
     setData(null);
     setError(null);
     api(`/users/${encodeURIComponent(handle)}`).then(setData).catch((e) => setError(e.message));
-  }, [handle, me.handle]);
+  }, [handle, me?.handle]);
 
   if (error) return <div className="empty"><h1>{error}</h1></div>;
   if (!data) return <div className="empty" role="status">Loading…</div>;

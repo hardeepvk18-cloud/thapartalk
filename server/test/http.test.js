@@ -19,7 +19,7 @@ test('unknown API route is a JSON 404', async () => {
 });
 
 test('protected routes require login', async () => {
-  for (const path of ['/api/posts', '/api/canteens', '/api/notifications']) {
+  for (const path of ['/api/canteens', '/api/notifications', '/api/posts/saved']) {
     const res = await request(app).get(path);
     assert.equal(res.status, 401, path);
   }
@@ -54,7 +54,7 @@ test('same-site POSTs are allowed', async () => {
 });
 
 test('a forged session cookie is ignored', async () => {
-  const res = await request(app).get('/api/posts').set('Cookie', 'tt_session=not.a.jwt');
+  const res = await request(app).get('/api/notifications').set('Cookie', 'tt_session=not.a.jwt');
   assert.equal(res.status, 401);
 });
 

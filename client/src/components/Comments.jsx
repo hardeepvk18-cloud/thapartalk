@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
-import { useSession } from '../session.jsx';
+import { useSession, useAskToLogin } from '../session.jsx';
 import { timeAgo } from '../util.js';
 import { AuthorTag } from './Avatar.jsx';
 import { VoteControl } from './VoteControl.jsx';
@@ -32,11 +32,23 @@ export function buildTree(comments, order = 'best') {
 const countDescendants = (node) => node.children.reduce((s, c) => s + 1 + countDescendants(c), 0);
 
 export function CommentComposer({ postId, parentId = null, onPosted, onCancel, autoFocus = false, placeholder }) {
+  const { me } = useSession();
+  const askToLogin = useAskToLogin();
   const [body, setBody] = useState('');
   const [ghost, setGhost] = useState(false);
   const [open, setOpen] = useState(!!parentId);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+
+  // Guests can read every comment, but must log in to add one.
+  if (!me) {
+    if (parentId) return null; // replies: the "Reply" button already prompts login
+    return (
+      <button type="button" className="composer composer-guest" onClick={askToLogin}>
+        Log in with your Thapar ID to join the conversation
+      </button>
+    );
+  }
 
   async function submit(e) {
     e.preventDefault();

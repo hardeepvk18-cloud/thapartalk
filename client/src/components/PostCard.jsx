@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
-import { useSession } from '../session.jsx';
+import { useSession, useAskToLogin } from '../session.jsx';
 import { timeAgo, spaceOf, hostOf, stop } from '../util.js';
 import { AuthorTag } from './Avatar.jsx';
 import { Icon } from './Icon.jsx';
@@ -19,7 +19,8 @@ import { sharePost } from './shareCard.js';
  * desktop and in the footer row on phones without rendering it twice.
  */
 export function PostCard({ post: initial, full = false, startEditing = false }) {
-  const { meta } = useSession();
+  const { meta, me } = useSession();
+  const askToLogin = useAskToLogin();
   const toast = useToast();
   const navigate = useNavigate();
   const [post, setPost] = useState(initial);
@@ -50,6 +51,7 @@ export function PostCard({ post: initial, full = false, startEditing = false }) 
   }
 
   async function toggleSave() {
+    if (!me) return askToLogin();
     const next = !post.saved;
     setPost((p) => ({ ...p, saved: next }));
     try {

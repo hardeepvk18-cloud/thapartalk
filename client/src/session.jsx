@@ -1,7 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api } from './api.js';
 
 const SessionContext = createContext(null);
+
+/** Sends a logged-out visitor to the login screen without losing the page they're on. */
+export function useAskToLogin() {
+  const navigate = useNavigate();
+  return useCallback(() => navigate(`${window.location.pathname}?login=1`), [navigate]);
+}
 
 export function SessionProvider({ children }) {
   const [me, setMe] = useState(undefined); // undefined = loading, null = logged out

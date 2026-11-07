@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import { api } from '../api.js';
+import { useSession, useAskToLogin } from '../session.jsx';
 import { timeLeft } from '../util.js';
 import { useToast } from './Toast.jsx';
 
 export function Poll({ post, onUpdate }) {
   const toast = useToast();
+  const { me } = useSession();
+  const askToLogin = useAskToLogin();
   const [busy, setBusy] = useState(false);
   const { poll } = post;
   const showResults = poll.myVote !== null || poll.closed || post.status !== 'live';
 
   async function vote(option) {
+    if (!me) return askToLogin();
     setBusy(true);
     try {
       const res = await api(`/posts/${post.id}/poll-vote`, { method: 'POST', body: { option } });

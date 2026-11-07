@@ -1,16 +1,28 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
+import { useSession, useAskToLogin } from '../session.jsx';
+import { noteGuestView } from '../components/GuestMeter.jsx';
 import { PostCard } from '../components/PostCard.jsx';
 import { buildTree, CommentComposer, CommentNode } from '../components/Comments.jsx';
 import { Icon } from '../components/Icon.jsx';
 
+// Guests see only the first couple of comment threads, then a nudge to log in for the rest.
+const GUEST_COMMENT_PREVIEW = 2;
+
 export default function PostPage() {
   const { id } = useParams();
+  const { me } = useSession();
+  const askToLogin = useAskToLogin();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const threadId = params.get('thread');
   const highlightId = params.get('c');
+
+  // Count how many posts a logged-out visitor has opened, to time the soft login nudge.
+  useEffect(() => {
+    if (!me) noteGuestView();
+  }, [id, me]);
 
   const [post, setPost] = useState(null);
   const [comments, setComments] = useState(null);
@@ -58,7 +70,9 @@ export default function PostPage() {
   if (!post) return <div className="empty" role="status">Loading…</div>;
 
   const threadRoot = threadId && tree?.byId.get(threadId);
-  const roots = threadRoot ? [threadRoot] : tree?.roots || [];
+  const allRoots = threadRoot ? [threadRoot] : tree?.roots || [];
+  const roots = me ? allRoots : allRoots.slice(0, GUEST_COMMENT_PREVIEW);
+  const hiddenThreads = allRoots.length - roots.length;
 
   return (
     <div className="post-page">
@@ -92,6 +106,13 @@ export default function PostPage() {
             <CommentNode key={n.id} node={n} post={post} highlightId={highlightId} onAdd={addComment} onChange={changeComment} />
           ))}
         </ul>
+
+        {!me && comments && comments.length > roots.length && (
+          <button type="button" className="guest-more" onClick={askToLogin}>
+            <strong>Log in to see all {post.commentCount} comments</strong>
+            <span>{hiddenThreads > 0 ? `+${hiddenThreads} more ${hiddenThreads === 1 ? 'thread' : 'threads'} · ` : ''}verified with your Thapar ID, anonymous to everyone</span>
+          </button>
+        )}
       </section>
     </div>
   );

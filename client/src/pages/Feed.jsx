@@ -11,7 +11,7 @@ import { SnapStrip } from '../components/Snaps.jsx';
 
 export default function Feed() {
   const { slug } = useParams();
-  const { meta } = useSession();
+  const { meta, me } = useSession();
   const [params, setParams] = useSearchParams();
   const sort = params.get('sort') || 'hot';
   const range = params.get('t') || 'week';
@@ -84,7 +84,7 @@ export default function Feed() {
         {posts.map((p) => <PostCard key={p.id} post={p} />)}
       </div>
 
-      {!space && <PushPrompt />}
+      {!space && me && <PushPrompt />}
 
       {state === 'loading' && <FeedSkeleton />}
       {state === 'error' && (

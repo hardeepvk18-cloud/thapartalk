@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
-import { useSession } from '../session.jsx';
+import { useSession, useAskToLogin } from '../session.jsx';
 import { PostCard } from '../components/PostCard.jsx';
 import { SortBar } from '../components/SortBar.jsx';
 import { spaceOf } from '../util.js';
@@ -9,9 +9,14 @@ import { Icon } from '../components/Icon.jsx';
 import { PushPrompt } from '../components/Push.jsx';
 import { SnapStrip } from '../components/Snaps.jsx';
 
+// Logged-out visitors get a taste of the feed, then a login wall — enough to feel it's alive,
+// not the whole thing. Change this number to show more or fewer posts before the wall.
+const GUEST_FEED_LIMIT = 10;
+
 export default function Feed() {
   const { slug } = useParams();
   const { meta, me } = useSession();
+  const askToLogin = useAskToLogin();
   const [params, setParams] = useSearchParams();
   const sort = params.get('sort') || 'hot';
   const range = params.get('t') || 'week';
@@ -81,27 +86,38 @@ export default function Feed() {
       <SortBar sort={sort} range={range} onChange={(next) => setParams(next.sort === 'top' ? next : { sort: next.sort }, { replace: true })} />
 
       <div className="post-list">
-        {posts.map((p) => <PostCard key={p.id} post={p} />)}
+        {(me ? posts : posts.slice(0, GUEST_FEED_LIMIT)).map((p) => <PostCard key={p.id} post={p} />)}
       </div>
 
-      {!space && me && <PushPrompt />}
+      {/* Guests: once they've seen the taste, wall the rest instead of loading more. */}
+      {!me && (posts.length > GUEST_FEED_LIMIT || cursor) ? (
+        <button type="button" className="feed-wall" onClick={askToLogin}>
+          <strong>Log in to see the rest of the feed</strong>
+          <span>Verified with your Thapar ID — anonymous to everyone. It’s free and takes 10 seconds.</span>
+          <span className="feed-wall-cta">Log in or sign up</span>
+        </button>
+      ) : (
+        <>
+          {!space && me && <PushPrompt />}
 
-      {state === 'loading' && <FeedSkeleton />}
-      {state === 'error' && (
-        <div className="empty">
-          <p>{error}</p>
-          <button type="button" className="btn btn-quiet" onClick={() => load(posts.length ? cursor : null)}>Try again</button>
-        </div>
+          {state === 'loading' && <FeedSkeleton />}
+          {state === 'error' && (
+            <div className="empty">
+              <p>{error}</p>
+              <button type="button" className="btn btn-quiet" onClick={() => load(posts.length ? cursor : null)}>Try again</button>
+            </div>
+          )}
+          {state === 'done' && posts.length === 0 && (
+            <div className="empty">
+              <h2>{sort === 'top' && range !== 'all' ? 'Nothing in this time range yet' : 'Nothing here yet'}</h2>
+              <p className="muted">Start it off — the first post sets the tone.</p>
+              <Link to={`/submit${slug ? `?space=${slug}` : ''}`} className="btn btn-primary">Write the first post</Link>
+            </div>
+          )}
+          {state === 'done' && posts.length > 0 && <p className="feed-end muted">You’re all caught up.</p>}
+          {me && <div ref={sentinel} aria-hidden="true" />}
+        </>
       )}
-      {state === 'done' && posts.length === 0 && (
-        <div className="empty">
-          <h2>{sort === 'top' && range !== 'all' ? 'Nothing in this time range yet' : 'Nothing here yet'}</h2>
-          <p className="muted">Start it off — the first post sets the tone.</p>
-          <Link to={`/submit${slug ? `?space=${slug}` : ''}`} className="btn btn-primary">Write the first post</Link>
-        </div>
-      )}
-      {state === 'done' && posts.length > 0 && <p className="feed-end muted">You’re all caught up.</p>}
-      <div ref={sentinel} aria-hidden="true" />
     </div>
   );
 }

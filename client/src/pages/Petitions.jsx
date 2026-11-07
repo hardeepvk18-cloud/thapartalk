@@ -255,6 +255,7 @@ export function PetitionPage() {
       )}
 
       {isMod && <ModPanel petition={p} onChange={load} />}
+      {me?.role === 'admin' && <DeletePetition petition={p} />}
 
       {data.comments.length > 0 && (
         <section className="card petition-comments">
@@ -301,6 +302,40 @@ function AfterSign({ petitionId }) {
         </ul>
       )}
       <Link to="/" className="btn btn-quiet btn-sm">Open the feed</Link>
+    </section>
+  );
+}
+
+function DeletePetition({ petition }) {
+  const toast = useToast();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+
+  async function remove() {
+    const ok = window.confirm(
+      `Delete "${petition.title}" permanently?\n\nThis removes the petition and all ${petition.signatureCount} signature(s). It cannot be undone.`,
+    );
+    if (!ok) return;
+    setBusy(true);
+    try {
+      await api(`/petitions/${petition.id}`, { method: 'DELETE' });
+      toast('Petition deleted');
+      navigate('/petitions', { replace: true });
+    } catch (err) {
+      toast(err.message, 'error');
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card mod-panel danger-panel">
+      <h2 className="panel-title">Danger zone</h2>
+      <p className="hint">Permanently delete this petition and all its signatures. This can’t be undone.</p>
+      <div className="row-end">
+        <button type="button" className="btn btn-danger" disabled={busy} onClick={remove}>
+          {busy ? 'Deleting…' : 'Delete petition'}
+        </button>
+      </div>
     </section>
   );
 }

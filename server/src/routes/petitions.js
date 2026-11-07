@@ -14,7 +14,7 @@ import { automodError } from '../lib/publish.js';
 import { notify } from '../lib/notify.js';
 import { pushToUsers } from '../lib/push.js';
 import { buildPetitionReport, foldSmallGroups, pdfSafe } from '../lib/petitionReport.js';
-import { requireAuth, requireMember, requireMod } from '../middleware/auth.js';
+import { requireAuth, requireMember, requireMod, requireAdmin } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
 const router = Router();
@@ -195,6 +195,16 @@ router.get('/:id/report.pdf', requireMember, async (req, res) => {
 });
 
 // ---------- Mods ----------
+
+// Admin only: permanently remove a petition and all of its signatures. Irreversible.
+router.delete('/:id', requireAdmin, async (req, res) => {
+  const id = assertObjectId(req.params.id, 'petition');
+  const petition = await Petition.findById(id);
+  if (!petition) throw new HttpError(404, 'This petition no longer exists');
+  const sigs = await Signature.deleteMany({ petition: id });
+  await Petition.deleteOne({ _id: id });
+  res.json({ ok: true, removedSignatures: sigs.deletedCount });
+});
 
 router.post('/:id/review', requireMod, async (req, res) => {
   const { decision, reason } = z

@@ -1383,3 +1383,46 @@ a.voice-banner-title:hover { text-decoration: underline; }
 @media (min-width: 900px) {
   .guest-meter { bottom: 18px; }
 }
+
+/* Admin danger zone (e.g. delete a petition) */
+.danger-panel { border: 1px solid color-mix(in srgb, var(--stop) 45%, var(--line)); }
+.danger-panel .panel-title { color: var(--stop); }
+
+/* Guest feed wall: shown after the first few posts for logged-out visitors */
+.feed-wall {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 28px 20px;
+  text-align: center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-m);
+  background: linear-gradient(180deg, var(--card), var(--hover));
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.feed-wall::before {
+  content: '';
+  display: block;
+  height: 56px;
+  width: 100%;
+  margin: -44px 0 6px;
+  background: linear-gradient(180deg, transparent, var(--page));
+  pointer-events: none;
+}
+.feed-wall strong { font-size: 1.05rem; }
+.feed-wall span { color: var(--ink-faint); font-size: 0.86rem; max-width: 34ch; }
+.feed-wall-cta {
+  margin-top: 10px;
+  padding: 9px 18px;
+  border-radius: var(--r-pill);
+  background: var(--brand);
+  color: var(--brand-ink) !important;
+  font-weight: 600;
+  font-size: 0.9rem !important;
+}
+.feed-wall:hover .feed-wall-cta { filter: brightness(1.05); }

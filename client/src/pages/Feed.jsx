@@ -80,6 +80,7 @@ export default function Feed() {
   return (
     <div className="feed">
       <CommunityHeader space={space} />
+      {!space && <FeedPulse />}
       {!space && <SnapStrip />}
       <FlairChips active={slug} />
 
@@ -123,6 +124,30 @@ export default function Feed() {
 }
 
 /** Horizontal flair filter for phones, where the left sidebar isn't shown. */
+/** The live "pulse" strip: how many people are on right now — the feeling that the campus is talking. */
+function FeedPulse() {
+  const [stats, setStats] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    const tick = () => api('/meta/stats').then((s) => alive && setStats(s)).catch(() => {});
+    tick();
+    const id = setInterval(tick, 60_000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, []);
+  if (!stats) return null;
+  return (
+    <div className="feed-pulse" role="status">
+      <span className="pulse-live"><span className="pulse-dot" aria-hidden="true" /> {stats.online} online now</span>
+      <span className="pulse-sep" aria-hidden="true">·</span>
+      <span>{stats.members} on CampusTalk</span>
+      <span className="pulse-trend">🔥 trending this hour</span>
+    </div>
+  );
+}
+
 function FlairChips({ active }) {
   const { meta } = useSession();
   return (

@@ -1426,3 +1426,45 @@ a.voice-banner-title:hover { text-decoration: underline; }
   font-size: 0.9rem !important;
 }
 .feed-wall:hover .feed-wall-cta { filter: brightness(1.05); }
+
+/* ===== De-Reddit reskin: 🔥 reactions, live pulse, softer cards ===== */
+.post-actions .react {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px;
+  border: 0; border-radius: var(--r-pill); background: var(--pill); color: var(--ink-soft);
+  font-weight: 700; font-size: 0.82rem; cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.08s;
+}
+.post-actions .react:hover { background: var(--pill-hover); }
+.post-actions .react.is-on { background: var(--up-soft); color: var(--up); }
+.post-actions .react:disabled { opacity: 0.5; cursor: default; }
+.post-actions .react:active:not(:disabled) { transform: scale(0.94); }
+.react-emoji { line-height: 1; filter: saturate(0.25) opacity(0.8); transition: filter 0.15s; }
+.react.is-on .react-emoji { filter: none; }
+.react-count { font-variant-numeric: tabular-nums; }
+.react-emoji.pop { animation: pop 0.25s ease-out; }
+.comment-actions .react { height: 30px; padding: 0 8px; background: transparent; font-size: 0.78rem; }
+.comment-actions .react:hover { background: var(--pill); }
+.comment-actions .react.is-on { background: var(--up-soft); color: var(--up); }
+
+.feed-pulse {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 14px; margin-bottom: 10px; font-size: 0.8rem; font-weight: 600;
+  color: var(--ink-soft); background: var(--panel); border-radius: var(--r-pill);
+}
+.pulse-live { display: inline-flex; align-items: center; gap: 6px; color: var(--go); }
+.pulse-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--go);
+  animation: pulse-ring 1.8s ease-out infinite;
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--go) 55%, transparent); }
+  70% { box-shadow: 0 0 0 7px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.pulse-sep { color: var(--ink-faint); }
+.pulse-trend { margin-left: auto; color: var(--up); }
+
+.post-list { gap: 10px; }
+.post-card { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); transition: border-color 0.15s, box-shadow 0.15s; }
+@media (hover: hover) { .post-card:not(.is-full):hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); } }
+@media (prefers-reduced-motion: reduce) { .pulse-dot { animation: none; } .post-card { transition: none; } }

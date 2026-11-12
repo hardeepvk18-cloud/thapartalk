@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { useSession, useAskToLogin } from '../session.jsx';
 import { compact } from '../util.js';
-import { Icon } from './Icon.jsx';
 import { useToast } from './Toast.jsx';
 
+// A single "🔥" reaction, not Reddit up/down arrows. The backend vote (value 1) is unchanged, so
+// ranking and "top this week" keep working — we just show a like-style reaction instead of a score
+// with a downvote. An old downvote (myVote === -1) simply reads as "not reacted".
 export function VoteControl({ targetType, item, size = 16 }) {
   const toast = useToast();
   const { me } = useSession();
@@ -15,10 +17,12 @@ export function VoteControl({ targetType, item, size = 16 }) {
   useEffect(() => setState({ score: item.score, myVote: item.myVote }), [item.id, item.score, item.myVote]);
 
   const disabled = item.status !== 'live';
+  const on = state.myVote === 1;
+  const count = Math.max(0, state.score); // never show a negative count
 
-  async function vote(value) {
+  async function react() {
     if (!me) return askToLogin();
-    const next = state.myVote === value ? 0 : value;
+    const next = on ? 0 : 1;
     const prev = state;
     // Optimistic: update now, reconcile with the server's count, roll back on failure.
     setState({ score: prev.score - prev.myVote + next, myVote: next });
@@ -34,36 +38,19 @@ export function VoteControl({ targetType, item, size = 16 }) {
 
   const label = targetType === 'post' ? 'post' : 'comment';
   return (
-    <div className={`vote ${state.myVote === 1 ? 'is-up' : ''} ${state.myVote === -1 ? 'is-down' : ''}`} onClick={(e) => e.stopPropagation()}>
-      <button
-        type="button"
-        className="vote-btn vote-up"
-        aria-label={`Upvote ${label}`}
-        aria-pressed={state.myVote === 1}
-        disabled={disabled}
-        onClick={(e) => {
-          e.stopPropagation();
-          vote(1);
-        }}
-      >
-        <Icon name="up" size={size} filled={state.myVote === 1} />
-      </button>
-      <span key={bump} className={`vote-score ${bump ? 'pop' : ''}`} aria-label={`Score ${state.score}`}>
-        {compact(state.score)}
-      </span>
-      <button
-        type="button"
-        className="vote-btn vote-down"
-        aria-label={`Downvote ${label}`}
-        aria-pressed={state.myVote === -1}
-        disabled={disabled}
-        onClick={(e) => {
-          e.stopPropagation();
-          vote(-1);
-        }}
-      >
-        <Icon name="down" size={size} filled={state.myVote === -1} />
-      </button>
-    </div>
+    <button
+      type="button"
+      className={`react ${on ? 'is-on' : ''}`}
+      aria-label={on ? `Remove your 🔥 from this ${label}` : `React 🔥 to this ${label}`}
+      aria-pressed={on}
+      disabled={disabled}
+      onClick={(e) => {
+        e.stopPropagation();
+        react();
+      }}
+    >
+      <span key={bump} className={`react-emoji ${bump ? 'pop' : ''}`} style={{ fontSize: size + 4 }} aria-hidden="true">🔥</span>
+      {count > 0 && <span className="react-count">{compact(count)}</span>}
+    </button>
   );
 }
